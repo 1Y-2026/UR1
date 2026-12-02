@@ -1,0 +1,2766 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>1 in 100 Billion — 千亿分之一</title>
+  <style>
+    :root {
+      --bg-deep: #07080d;
+      --bg-panel: rgba(18, 21, 32, 0.82);
+      --bg-card: #121521;
+      --border-subtle: rgba(255, 255, 255, 0.09);
+      --border-bright: rgba(255, 255, 255, 0.22);
+      --text-main: #f3f5f9;
+      --text-dim: #9aa3b8;
+      --accent: #6366f1;
+      --gold: #fbbf24;
+
+      --n-color: #94a3b8;
+      --r-color: #38bdf8;
+      --sr-color: #c084fc;
+      --ssr-color: #fbbf24;
+      --ur-grad: linear-gradient(125deg, #ff5f6d, #ffc371, #38ef7d, #00d2ff, #a855f7, #ff5f6d);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    html, body {
+      width: 100%;
+      min-height: 100vh;
+      background: var(--bg-deep);
+      color: var(--text-main);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      overflow-x: hidden;
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      background:
+        radial-gradient(circle at 20% 15%, rgba(99, 102, 241, 0.16), transparent 45%),
+        radial-gradient(circle at 80% 80%, rgba(236, 72, 153, 0.12), transparent 45%),
+        radial-gradient(circle at 50% 50%, rgba(14, 165, 233, 0.08), transparent 60%);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    #fxCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 50;
+    }
+
+    .app {
+      position: relative;
+      z-index: 2;
+      max-width: 1120px;
+      margin: 0 auto;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      padding-bottom: 84px;
+    }
+
+    /* Top Header */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 12px 16px;
+      background: rgba(7, 8, 13, 0.78);
+      backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-logo {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #6366f1, #ec4899);
+      display: grid;
+      place-items: center;
+      font-weight: 900;
+      font-size: 13px;
+      letter-spacing: -0.5px;
+      box-shadow: 0 0 18px rgba(99, 102, 241, 0.45);
+    }
+
+    .brand-title {
+      font-weight: 800;
+      font-size: 15px;
+      line-height: 1.15;
+      letter-spacing: 0.2px;
+    }
+
+    .brand-sub {
+      font-size: 11px;
+      color: var(--text-dim);
+    }
+
+    .status-strip {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 11px;
+      border-radius: 999px;
+      background: var(--bg-panel);
+      border: 1px solid var(--border-subtle);
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-main);
+      cursor: pointer;
+      transition: transform 0.15s, border-color 0.2s, background 0.2s;
+    }
+
+    .pill:hover {
+      border-color: var(--border-bright);
+      background: rgba(30, 35, 52, 0.9);
+    }
+
+    .pill:active {
+      transform: scale(0.96);
+    }
+
+    .xp-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .xp-bar {
+      width: 44px;
+      height: 4px;
+      background: rgba(255, 255, 255, 0.12);
+      border-radius: 99px;
+      overflow: hidden;
+    }
+
+    .xp-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #38bdf8, #a855f7);
+      transition: width 0.35s ease;
+    }
+
+    .coin-icon {
+      color: var(--gold);
+    }
+
+    .gift-ready {
+      border-color: rgba(251, 191, 36, 0.7);
+      box-shadow: 0 0 14px rgba(251, 191, 36, 0.28);
+      animation: pulseGlow 1.8s infinite;
+    }
+
+    @keyframes pulseGlow {
+      0%, 100% { box-shadow: 0 0 10px rgba(251, 191, 36, 0.22); }
+      50% { box-shadow: 0 0 22px rgba(251, 191, 36, 0.6); }
+    }
+
+    /* Main Content Views */
+    .view {
+      display: none;
+      flex: 1;
+      padding: 20px 16px 28px;
+      animation: fadeIn 0.25s ease;
+    }
+
+    .view.active {
+      display: flex;
+      flex-direction: column;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* HOME / PACK STAGE */
+    .home-stage {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 20px;
+      min-height: calc(100vh - 200px);
+    }
+
+    .hero-text {
+      text-align: center;
+    }
+
+    .hero-text h1 {
+      font-size: clamp(24px, 4vw, 38px);
+      font-weight: 900;
+      letter-spacing: -0.5px;
+      background: linear-gradient(135deg, #fff 30%, #a5b4fc 70%, #f472b6 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 6px;
+    }
+
+    .hero-text p {
+      font-size: 13px;
+      color: var(--text-dim);
+    }
+
+    .pack-selector {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    .pack-chip {
+      padding: 6px 12px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-dim);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    .pack-chip.active {
+      color: #fff;
+      border-color: #818cf8;
+      background: rgba(99, 102, 241, 0.22);
+      box-shadow: 0 0 14px rgba(99, 102, 241, 0.25);
+    }
+
+    /* 3D Booster Pack */
+    .pack-arena {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 16px;
+      perspective: 1200px;
+    }
+
+    .booster-pack {
+      position: relative;
+      width: 248px;
+      height: 368px;
+      border-radius: 18px;
+      cursor: pointer;
+      transform-style: preserve-3d;
+      transition: transform 0.16s ease-out, filter 0.25s;
+      box-shadow:
+        0 26px 60px rgba(0, 0, 0, 0.72),
+        0 0 40px rgba(99, 102, 241, 0.25);
+    }
+
+    .booster-pack:hover {
+      filter: brightness(1.06);
+    }
+
+    .booster-pack.shaking {
+      animation: packShake 0.42s ease-in-out;
+    }
+
+    @keyframes packShake {
+      0%, 100% { transform: translate(0, 0) rotate(0deg); }
+      20% { transform: translate(-6px, -4px) rotate(-3deg); }
+      40% { transform: translate(6px, 2px) rotate(3deg); }
+      60% { transform: translate(-5px, 3px) rotate(-2deg); }
+      80% { transform: translate(5px, -2px) rotate(2deg); }
+    }
+
+    .pack-body {
+      position: absolute;
+      inset: 0;
+      border-radius: 18px;
+      overflow: hidden;
+      background: linear-gradient(155deg, #1e1b4b 0%, #0f172a 48%, #311042 100%);
+      border: 1.5px solid rgba(255, 255, 255, 0.24);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .booster-pack[data-theme="ancient"] .pack-body {
+      background: linear-gradient(155deg, #451a03 0%, #1c1917 50%, #78350f 100%);
+      border-color: rgba(251, 191, 36, 0.5);
+    }
+
+    .booster-pack[data-theme="golden"] .pack-body {
+      background: linear-gradient(155deg, #713f12 0%, #18181b 45%, #a16207 100%);
+      border-color: rgba(253, 224, 71, 0.7);
+    }
+
+    .booster-pack[data-theme="prismatic"] .pack-body {
+      background: linear-gradient(145deg, #312e81 0%, #111827 42%, #701a75 100%);
+      border-color: rgba(244, 114, 182, 0.8);
+    }
+
+    .pack-foil {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(
+        115deg,
+        transparent 20%,
+        rgba(255, 255, 255, 0.22) 38%,
+        rgba(56, 189, 248, 0.2) 48%,
+        rgba(232, 121, 249, 0.22) 56%,
+        transparent 75%
+      );
+      mix-blend-mode: screen;
+      opacity: 0.7;
+      pointer-events: none;
+      transition: background-position 0.1s;
+    }
+
+    .pack-crimp-top, .pack-crimp-bottom {
+      height: 22px;
+      background: repeating-linear-gradient(
+        90deg,
+        rgba(255, 255, 255, 0.14) 0px,
+        rgba(255, 255, 255, 0.14) 3px,
+        rgba(0, 0, 0, 0.35) 3px,
+        rgba(0, 0, 0, 0.35) 6px
+      );
+      position: relative;
+      z-index: 3;
+    }
+
+    .tear-zone {
+      position: absolute;
+      top: 14px;
+      left: 0;
+      right: 0;
+      height: 44px;
+      z-index: 6;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: grab;
+      touch-action: none;
+    }
+
+    .tear-line {
+      width: 100%;
+      border-top: 2px dashed rgba(255, 255, 255, 0.65);
+      position: relative;
+    }
+
+    .tear-progress {
+      position: absolute;
+      top: -2px;
+      left: 0;
+      height: 3px;
+      width: 0%;
+      background: #38ef7d;
+      box-shadow: 0 0 10px #38ef7d;
+    }
+
+    .tear-hint {
+      position: absolute;
+      top: 24px;
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      color: rgba(255, 255, 255, 0.82);
+      background: rgba(0, 0, 0, 0.55);
+      padding: 2px 8px;
+      border-radius: 99px;
+      pointer-events: none;
+    }
+
+    .pack-top-cap {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 36px;
+      z-index: 5;
+      transition: transform 0.45s cubic-bezier(.22, 1, .36, 1), opacity 0.4s;
+      pointer-events: none;
+    }
+
+    .booster-pack.ripped .pack-top-cap {
+      transform: translate(80px, -55px) rotate(22deg);
+      opacity: 0;
+    }
+
+    .pack-center {
+      position: relative;
+      z-index: 2;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 20px 18px;
+      text-align: center;
+      gap: 10px;
+    }
+
+    .pack-emblem {
+      width: 104px;
+      height: 104px;
+      border-radius: 50%;
+      border: 1.5px solid rgba(255, 255, 255, 0.25);
+      background: radial-gradient(circle, rgba(255, 255, 255, 0.14), rgba(0, 0, 0, 0.35));
+      display: grid;
+      place-items: center;
+      box-shadow: inset 0 0 24px rgba(99, 102, 241, 0.35);
+    }
+
+    .pack-title {
+      font-size: 20px;
+      font-weight: 900;
+      letter-spacing: 0.4px;
+      text-shadow: 0 2px 12px rgba(0, 0, 0, 0.6);
+    }
+
+    .pack-edition {
+      font-size: 11px;
+      color: rgba(255, 255, 255, 0.72);
+      letter-spacing: 1.4px;
+      text-transform: uppercase;
+    }
+
+    .pack-badge {
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 800;
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+    }
+
+    .pack-controls {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    .btn {
+      border: 1px solid var(--border-bright);
+      background: rgba(255, 255, 255, 0.08);
+      color: #fff;
+      padding: 10px 18px;
+      border-radius: 12px;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: transform 0.14s, background 0.2s, box-shadow 0.2s;
+    }
+
+    .btn:hover {
+      background: rgba(255, 255, 255, 0.14);
+    }
+
+    .btn:active {
+      transform: scale(0.96);
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #6366f1, #8b5cf6);
+      border-color: rgba(196, 181, 253, 0.45);
+      box-shadow: 0 8px 24px rgba(99, 102, 241, 0.35);
+    }
+
+    .btn-primary:hover {
+      background: linear-gradient(135deg, #7477f7, #9c6dfa);
+    }
+
+    .btn-gold {
+      background: linear-gradient(135deg, #d97706, #fbbf24);
+      color: #111827;
+      border-color: rgba(254, 240, 138, 0.7);
+    }
+
+    .btn-toggle.active {
+      background: rgba(99, 102, 241, 0.3);
+      border-color: #818cf8;
+      box-shadow: 0 0 14px rgba(99, 102, 241, 0.35);
+    }
+
+    .opened-counter {
+      font-size: 12px;
+      color: var(--text-dim);
+    }
+
+    /* REVEAL STAGE */
+    .reveal-stage {
+      display: none;
+      width: 100%;
+      flex-direction: column;
+      align-items: center;
+      gap: 20px;
+    }
+
+    .reveal-stage.active {
+      display: flex;
+    }
+
+    .reveal-single {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 410px;
+      perspective: 1200px;
+    }
+
+    .reveal-grid {
+      width: 100%;
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(172px, 1fr));
+      gap: 14px;
+      justify-items: center;
+    }
+
+    .reveal-actions {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    /* HOLOGRAPHIC TCG CARD */
+    .tcg-slot {
+      perspective: 1100px;
+      cursor: pointer;
+    }
+
+    .tcg-slot.large {
+      width: 282px;
+      height: 412px;
+    }
+
+    .tcg-slot.medium {
+      width: 176px;
+      height: 260px;
+    }
+
+    .tcg-flipper {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      transform-style: preserve-3d;
+      transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .tcg-slot.facedown .tcg-flipper {
+      transform: rotateY(180deg);
+    }
+
+    .tcg-face, .tcg-back {
+      position: absolute;
+      inset: 0;
+      border-radius: 16px;
+      backface-visibility: hidden;
+      overflow: hidden;
+    }
+
+    .tcg-back {
+      transform: rotateY(180deg);
+      background: linear-gradient(145deg, #161b2e, #0a0d16);
+      border: 2px solid rgba(255, 255, 255, 0.18);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      box-shadow: 0 12px 26px rgba(0, 0, 0, 0.55);
+    }
+
+    .tcg-slot[data-rarity="SR"].facedown .tcg-back {
+      border-color: rgba(192, 132, 252, 0.7);
+      box-shadow: 0 0 22px rgba(192, 132, 252, 0.35);
+    }
+    .tcg-slot[data-rarity="SSR"].facedown .tcg-back {
+      border-color: rgba(251, 191, 36, 0.85);
+      box-shadow: 0 0 26px rgba(251, 191, 36, 0.45);
+    }
+    .tcg-slot[data-rarity="UR"].facedown .tcg-back {
+      border-color: #f472b6;
+      box-shadow: 0 0 32px rgba(244, 114, 182, 0.65);
+      animation: pulseGlow 1.3s infinite;
+    }
+
+    .tcg-back-ring {
+      width: 58%;
+      aspect-ratio: 1;
+      border-radius: 50%;
+      border: 1.5px dashed rgba(255, 255, 255, 0.25);
+      display: grid;
+      place-items: center;
+      font-weight: 900;
+      font-size: 16px;
+      color: rgba(255, 255, 255, 0.7);
+    }
+
+    .tcg-face {
+      --rx: 0deg;
+      --ry: 0deg;
+      --mx: 50%;
+      --my: 50%;
+      background: var(--bg-card);
+      border: 2px solid rgba(148, 163, 184, 0.4);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 10px;
+      box-shadow: 0 16px 38px rgba(0, 0, 0, 0.65);
+      transform-style: preserve-3d;
+      transition: transform 0.12s ease-out;
+    }
+
+    .tcg-slot.large .tcg-face {
+      padding: 14px;
+      border-radius: 20px;
+    }
+
+    .tcg-face[data-rarity="N"] {
+      background: linear-gradient(160deg, #1b202d 0%, #10131c 100%);
+      border-color: rgba(148, 163, 184, 0.45);
+    }
+
+    .tcg-face[data-rarity="R"] {
+      background: linear-gradient(160deg, #0d2538 0%, #0b1322 100%);
+      border-color: rgba(56, 189, 248, 0.65);
+      box-shadow: 0 14px 36px rgba(14, 165, 233, 0.24);
+    }
+
+    .tcg-face[data-rarity="SR"] {
+      background: linear-gradient(160deg, #271342 0%, #110d1e 100%);
+      border-color: rgba(192, 132, 252, 0.8);
+      box-shadow: 0 14px 40px rgba(168, 85, 247, 0.34);
+    }
+
+    .tcg-face[data-rarity="SSR"] {
+      background: linear-gradient(155deg, #422806 0%, #18130b 52%, #3a2305 100%);
+      border-color: #fbbf24;
+      box-shadow: 0 14px 46px rgba(251, 191, 36, 0.42);
+    }
+
+    .tcg-face[data-rarity="UR"] {
+      background: linear-gradient(155deg, #24123c 0%, #0d162c 48%, #34102d 100%);
+      border: 2.5px solid transparent;
+      background-clip: padding-box;
+      box-shadow: 0 0 36px rgba(236, 72, 153, 0.55), 0 0 70px rgba(56, 189, 248, 0.35);
+    }
+
+    .tcg-face[data-rarity="UR"]::before {
+      content: "";
+      position: absolute;
+      inset: -3px;
+      border-radius: inherit;
+      background: var(--ur-grad);
+      background-size: 300% 300%;
+      animation: holoShift 4s linear infinite;
+      z-index: -1;
+    }
+
+    @keyframes holoShift {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+
+    .card-sheen {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background: radial-gradient(
+        circle at var(--mx) var(--my),
+        rgba(255, 255, 255, 0.32),
+        transparent 56%
+      );
+      mix-blend-mode: overlay;
+      z-index: 4;
+    }
+
+    .tcg-face[data-rarity="SSR"] .card-holo,
+    .tcg-face[data-rarity="UR"] .card-holo {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 3;
+      mix-blend-mode: color-dodge;
+      opacity: 0.42;
+      background: repeating-linear-gradient(
+        125deg,
+        rgba(255, 95, 109, 0.35) 0%,
+        rgba(255, 195, 113, 0.35) 14%,
+        rgba(56, 239, 125, 0.35) 28%,
+        rgba(0, 210, 255, 0.35) 42%,
+        rgba(168, 85, 247, 0.35) 56%,
+        rgba(255, 95, 109, 0.35) 70%
+      );
+      background-size: 220% 220%;
+      background-position: var(--mx) var(--my);
+    }
+
+    .tcg-face[data-rarity="SSR"] .card-holo {
+      opacity: 0.28;
+      background: linear-gradient(125deg, transparent 20%, rgba(251, 191, 36, 0.45) 45%, rgba(255, 255, 255, 0.5) 50%, rgba(251, 191, 36, 0.4) 55%, transparent 80%);
+      background-size: 220% 220%;
+    }
+
+    .card-head {
+      position: relative;
+      z-index: 5;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .rarity-tag {
+      font-weight: 900;
+      font-size: 11px;
+      padding: 2px 8px;
+      border-radius: 6px;
+      letter-spacing: 0.6px;
+    }
+
+    .rarity-N { background: rgba(148, 163, 184, 0.22); color: #cbd5e1; }
+    .rarity-R { background: rgba(56, 189, 248, 0.22); color: #7dd3fc; }
+    .rarity-SR { background: rgba(192, 132, 252, 0.25); color: #e9d5ff; }
+    .rarity-SSR { background: rgba(251, 191, 36, 0.26); color: #fde68a; }
+    .rarity-UR {
+      background: var(--ur-grad);
+      background-size: 200% 200%;
+      color: #0b0d14;
+      animation: holoShift 3s linear infinite;
+    }
+
+    .card-era {
+      font-size: 10px;
+      color: var(--text-dim);
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .card-new-badge {
+      position: absolute;
+      top: 34px;
+      right: 10px;
+      z-index: 6;
+      background: #ef4444;
+      color: #fff;
+      font-size: 9px;
+      font-weight: 900;
+      padding: 2px 6px;
+      border-radius: 99px;
+      letter-spacing: 0.5px;
+      box-shadow: 0 2px 8px rgba(239, 68, 68, 0.6);
+    }
+
+    .card-art {
+      position: relative;
+      z-index: 2;
+      flex: 1;
+      margin: 8px 0;
+      border-radius: 12px;
+      background: radial-gradient(circle at 50% 35%, rgba(255, 255, 255, 0.12), rgba(0, 0, 0, 0.42));
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      display: grid;
+      place-items: center;
+      overflow: hidden;
+      min-height: 92px;
+    }
+
+    .card-art svg {
+      width: 68%;
+      height: 68%;
+      filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.5));
+    }
+
+    .card-human-id {
+      position: absolute;
+      bottom: 5px;
+      right: 7px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 9px;
+      color: rgba(255, 255, 255, 0.58);
+      background: rgba(0, 0, 0, 0.45);
+      padding: 1px 5px;
+      border-radius: 4px;
+    }
+
+    .card-body {
+      position: relative;
+      z-index: 5;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .card-name {
+      font-weight: 900;
+      font-size: 14px;
+      line-height: 1.2;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .tcg-slot.large .card-name {
+      font-size: 19px;
+    }
+
+    .card-meta {
+      font-size: 10.5px;
+      color: var(--text-dim);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .tcg-slot.large .card-meta {
+      font-size: 12px;
+    }
+
+    .card-bio {
+      margin-top: 4px;
+      font-size: 11.5px;
+      line-height: 1.42;
+      color: rgba(243, 245, 249, 0.86);
+      display: -webkit-box;
+      -webkit-line-clamp: 3;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .tcg-slot.medium .card-bio {
+      display: none;
+    }
+
+    .card-footer {
+      position: relative;
+      z-index: 5;
+      margin-top: 6px;
+      padding-top: 6px;
+      border-top: 1px solid rgba(255, 255, 255, 0.1);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 10px;
+      color: var(--text-dim);
+    }
+
+    .card-count-pill {
+      position: absolute;
+      top: 34px;
+      left: 10px;
+      z-index: 6;
+      background: rgba(0, 0, 0, 0.68);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      color: #fff;
+      font-size: 10px;
+      font-weight: 800;
+      padding: 1px 6px;
+      border-radius: 99px;
+    }
+
+    .fav-dot {
+      color: #f43f5e;
+      font-size: 13px;
+    }
+
+    /* COLLECTION VIEW */
+    .section-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .section-title {
+      font-size: 22px;
+      font-weight: 900;
+    }
+
+    .filter-bar {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+    }
+
+    .filter-chip {
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-dim);
+      cursor: pointer;
+    }
+
+    .filter-chip.active {
+      background: rgba(99, 102, 241, 0.28);
+      border-color: #818cf8;
+      color: #fff;
+    }
+
+    .collection-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+      gap: 14px;
+      justify-items: center;
+    }
+
+    .empty-state {
+      width: 100%;
+      text-align: center;
+      padding: 60px 20px;
+      color: var(--text-dim);
+      border: 1px dashed var(--border-subtle);
+      border-radius: 16px;
+    }
+
+    /* TROPHIES & MARKET GRIDS */
+    .panel-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 14px;
+    }
+
+    .item-card {
+      background: var(--bg-panel);
+      border: 1px solid var(--border-subtle);
+      border-radius: 16px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .item-card.claimable {
+      border-color: rgba(251, 191, 36, 0.7);
+      box-shadow: 0 0 22px rgba(251, 191, 36, 0.16);
+    }
+
+    .item-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .item-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.07);
+      display: grid;
+      place-items: center;
+      font-size: 20px;
+      flex-shrink: 0;
+    }
+
+    .item-title {
+      font-weight: 800;
+      font-size: 15px;
+      margin-bottom: 3px;
+    }
+
+    .item-desc {
+      font-size: 12px;
+      color: var(--text-dim);
+      line-height: 1.45;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 6px;
+      background: rgba(255, 255, 255, 0.09);
+      border-radius: 99px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #6366f1, #38bdf8);
+      transition: width 0.3s;
+    }
+
+    .market-subhead {
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--text-dim);
+      margin: 18px 0 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+    }
+
+    /* BOTTOM NAVIGATION */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 35;
+      background: rgba(10, 12, 20, 0.88);
+      backdrop-filter: blur(18px);
+      border-top: 1px solid var(--border-subtle);
+      display: flex;
+      justify-content: center;
+      padding: 8px 12px;
+    }
+
+    .bottom-nav-inner {
+      width: 100%;
+      max-width: 620px;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+    }
+
+    .nav-btn {
+      position: relative;
+      background: transparent;
+      border: none;
+      color: var(--text-dim);
+      padding: 8px 4px;
+      border-radius: 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: 0.18s;
+    }
+
+    .nav-btn span.nav-ico {
+      font-size: 18px;
+      line-height: 1;
+    }
+
+    .nav-btn.active {
+      color: #fff;
+      background: rgba(99, 102, 241, 0.2);
+    }
+
+    .nav-badge {
+      position: absolute;
+      top: 4px;
+      right: 22%;
+      min-width: 16px;
+      height: 16px;
+      padding: 0 4px;
+      border-radius: 99px;
+      background: #ef4444;
+      color: #fff;
+      font-size: 10px;
+      font-weight: 900;
+      display: none;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .nav-badge.show {
+      display: flex;
+    }
+
+    /* MODAL */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background: rgba(4, 6, 12, 0.82);
+      backdrop-filter: blur(10px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-box {
+      width: 100%;
+      max-width: 460px;
+      max-height: 90vh;
+      overflow-y: auto;
+      background: #121523;
+      border: 1px solid var(--border-bright);
+      border-radius: 20px;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      box-shadow: 0 24px 70px rgba(0, 0, 0, 0.8);
+    }
+
+    .modal-inspector {
+      background: transparent;
+      border: none;
+      box-shadow: none;
+      align-items: center;
+      max-width: 360px;
+    }
+
+    .rate-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 10px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.04);
+      font-size: 13px;
+    }
+
+    /* TOAST */
+    .toast {
+      position: fixed;
+      top: 72px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-16px);
+      z-index: 80;
+      background: rgba(17, 22, 36, 0.96);
+      border: 1px solid var(--border-bright);
+      color: #fff;
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 700;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s, transform 0.25s;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.55);
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    @media (max-width: 560px) {
+      .brand-sub { display: none; }
+      .reveal-grid, .collection-grid {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 10px;
+      }
+      .tcg-slot.medium {
+        width: 100%;
+        height: 244px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="fxCanvas"></canvas>
+  <div id="toast" class="toast"></div>
+
+  <div class="app">
+    <!-- TOP BAR -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-logo">100B</div>
+        <div>
+          <div class="brand-title" data-i18n="title">1 in 100 Billion</div>
+          <div class="brand-sub" data-i18n="subtitle">抽取人类历史上曾存在过的每一个灵魂</div>
+        </div>
+      </div>
+
+      <div class="status-strip">
+        <button class="pill" id="btnInfo" title="Info">
+          <span id="lvText">Lv 1</span>
+          <span class="xp-wrap"><span class="xp-bar"><span class="xp-fill" id="xpFill"></span></span></span>
+          <span style="opacity:.7">ⓘ</span>
+        </button>
+
+        <div class="pill" id="coinPill">
+          <span class="coin-icon">✦</span>
+          <span id="coinText">0</span>
+        </div>
+
+        <button class="pill" id="btnGift">
+          <span>🎁</span>
+          <span id="giftText">Gifts</span>
+        </button>
+
+        <button class="pill" id="btnSound" title="Sound">🔊</button>
+        <button class="pill" id="btnLang">文 中文</button>
+      </div>
+    </header>
+
+    <!-- VIEW: HOME -->
+    <main id="view-home" class="view active">
+      <section class="home-stage" id="packStage">
+        <div class="hero-text">
+          <h1 data-i18n="heroTitle">1 in 100 Billion</h1>
+          <p data-i18n="heroSub">从史前狩猎者到改变世界的巨擘，撕开卡包，遇见千亿分之一的TA</p>
+        </div>
+
+        <div class="pack-selector" id="packSelector"></div>
+
+        <div class="pack-arena">
+          <div class="booster-pack" id="boosterPack" data-theme="standard">
+            <div class="pack-top-cap">
+              <div class="pack-crimp-top"></div>
+            </div>
+            <div class="tear-zone" id="tearZone">
+              <div class="tear-line"><div class="tear-progress" id="tearProgress"></div></div>
+              <div class="tear-hint" id="tearHint">← SLIDE OR CLICK TO OPEN →</div>
+            </div>
+            <div class="pack-body">
+              <div class="pack-foil" id="packFoil"></div>
+              <div class="pack-crimp-top"></div>
+              <div class="pack-center">
+                <div class="pack-edition" id="packEdition">HUMANITY SERIES</div>
+                <div class="pack-emblem" id="packEmblem"></div>
+                <div class="pack-title" id="packTitle">千亿人类卡包</div>
+                <div class="pack-badge" id="packCostBadge">FREE</div>
+              </div>
+              <div class="pack-crimp-bottom"></div>
+            </div>
+          </div>
+
+          <div class="pack-controls">
+            <button class="btn btn-toggle active" id="btnMode1">×1</button>
+            <button class="btn btn-toggle" id="btnMode10">×10</button>
+            <button class="btn btn-primary" id="btnOpenNow" data-i18n="openPack">撕开卡包</button>
+          </div>
+
+          <div class="opened-counter" id="openedCounter">已开启 0 包</div>
+        </div>
+      </section>
+
+      <!-- REVEAL STAGE -->
+      <section class="reveal-stage" id="revealStage">
+        <div id="revealContainer" style="width:100%;"></div>
+        <div class="reveal-actions">
+          <button class="btn" id="btnBack" data-i18n="back">返回</button>
+          <button class="btn" id="btnFlipAll" style="display:none;" data-i18n="flipAll">全部翻开</button>
+          <button class="btn" id="btnShare" data-i18n="share">分享战绩</button>
+          <button class="btn btn-primary" id="btnNextPack" data-i18n="nextPack">再来一包</button>
+        </div>
+      </section>
+    </main>
+
+    <!-- VIEW: COLLECTION -->
+    <section id="view-collection" class="view">
+      <div class="section-header">
+        <div>
+          <div class="section-title" data-i18n="collectionTitle">人类图鉴</div>
+          <div class="opened-counter" id="collectionStats">0 张独立卡牌</div>
+        </div>
+        <button class="btn btn-gold" id="btnSellDupes" data-i18n="sellDupes">一键出售重复卡</button>
+      </div>
+      <div class="filter-bar" id="filterBar"></div>
+      <div class="collection-grid" id="collectionGrid"></div>
+    </section>
+
+    <!-- VIEW: TROPHIES -->
+    <section id="view-trophies" class="view">
+      <div class="section-header">
+        <div>
+          <div class="section-title" data-i18n="trophiesTitle">历史成就</div>
+          <div class="opened-counter" id="trophyStats">0 / 12 已完成</div>
+        </div>
+      </div>
+      <div class="panel-grid" id="trophiesGrid"></div>
+    </section>
+
+    <!-- VIEW: MARKET -->
+    <section id="view-market" class="view">
+      <div class="section-header">
+        <div>
+          <div class="section-title" data-i18n="marketTitle">收藏家商店</div>
+          <div class="opened-counter" data-i18n="marketSub">使用星尘金币购买限定卡包或永久强化抽卡概率</div>
+        </div>
+      </div>
+      <div class="market-subhead" data-i18n="specialPacks">限定主题卡包</div>
+      <div class="panel-grid" id="marketPacksGrid"></div>
+      <div class="market-subhead" data-i18n="upgrades">永久强化升级</div>
+      <div class="panel-grid" id="marketUpgradesGrid"></div>
+    </section>
+  </div>
+
+  <!-- BOTTOM NAV -->
+  <nav class="bottom-nav">
+    <div class="bottom-nav-inner">
+      <button class="nav-btn active" data-view="home">
+        <span class="nav-ico">🃏</span>
+        <span data-i18n="navHome">抽卡</span>
+      </button>
+      <button class="nav-btn" data-view="collection">
+        <span class="nav-ico">📚</span>
+        <span data-i18n="navCollection">图鉴</span>
+      </button>
+      <button class="nav-btn" data-view="trophies">
+        <span class="nav-ico">🏆</span>
+        <span data-i18n="navTrophies">成就</span>
+        <span class="nav-badge" id="trophyBadge">0</span>
+      </button>
+      <button class="nav-btn" data-view="market">
+        <span class="nav-ico">🛒</span>
+        <span data-i18n="navMarket">商店</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- MODAL: INFO / DROP RATES -->
+  <div class="modal-backdrop" id="infoModal">
+    <div class="modal-box">
+      <div class="item-head">
+        <div class="section-title" style="font-size:18px" data-i18n="infoTitle">概率公示 & 账号数据</div>
+        <button class="pill" onclick="closeModal('infoModal')">✕</button>
+      </div>
+      <div id="ratesList" style="display:flex;flex-direction:column;gap:8px;"></div>
+      <div class="item-desc" id="infoLevelDesc"></div>
+      <div style="display:flex;justify-content:space-between;gap:10px;margin-top:6px;">
+        <button class="btn" id="btnResetSave" style="border-color:rgba(239,68,68,.5);color:#fca5a5" data-i18n="resetSave">重置存档</button>
+        <button class="btn btn-primary" onclick="closeModal('infoModal')" data-i18n="close">关闭</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: 3D CARD INSPECTOR -->
+  <div class="modal-backdrop" id="inspectorModal">
+    <div class="modal-box modal-inspector">
+      <div id="inspectorCardMount"></div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center;">
+        <button class="btn" id="btnInspectFav">❤ 收藏</button>
+        <button class="btn" id="btnInspectSell" style="display:none;"></button>
+        <button class="btn" id="btnInspectShare">📤 分享</button>
+        <button class="btn btn-primary" onclick="closeModal('inspectorModal')" data-i18n="close">关闭</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /* ======================== I18N ======================== */
+    const I18N = {
+      zh: {
+        title: "千亿分之一",
+        subtitle: "抽取人类历史上曾存在过的每一个灵魂",
+        heroTitle: "1 in 100 Billion",
+        heroSub: "从史前狩猎者到改变世界的巨擘，滑动顶部虚线或点击卡包即可撕开",
+        openPack: "撕开卡包",
+        back: "返回",
+        flipAll: "全部翻开",
+        share: "分享战绩",
+        nextPack: "再来一包",
+        collectionTitle: "人类图鉴",
+        sellDupes: "一键出售重复卡",
+        trophiesTitle: "历史成就",
+        marketTitle: "收藏家商店",
+        marketSub: "使用星尘金币购买高爆率卡包或永久强化抽卡运势",
+        specialPacks: "限定主题卡包",
+        upgrades: "永久强化升级",
+        navHome: "抽卡",
+        navCollection: "图鉴",
+        navTrophies: "成就",
+        navMarket: "商店",
+        infoTitle: "当前爆率与账号统计",
+        resetSave: "重置存档",
+        close: "关闭",
+        openedPacks: n => `已开启 ${n} 包`,
+        uniqueCards: (u, t) => `已收集 ${u} 种灵魂（总计 ${t} 张）`,
+        trophiesDone: (d, t) => `已完成 ${d} / ${t}`,
+        tearHint: "← 滑动撕开 或 点击开启 →",
+        free: "免费开启",
+        costCoins: c => `${c} 金币`,
+        stockCount: n => `库存 ×${n}`,
+        giftReady: "领取补给",
+        claimed: "已领取",
+        claim: "领取奖励",
+        locked: "未达成",
+        buy: "购买",
+        maxed: "已满级",
+        all: "全部",
+        favorites: "收藏",
+        emptyCollection: "暂无符合条件的卡牌，快去开启你的第一包人类卡吧！",
+        favAdd: "❤ 收藏",
+        favRemove: "💔 取消收藏",
+        sellOne: c => `出售 1 张重复 (+${c})`,
+        shareBtn: "📤 分享",
+        copied: "已复制战绩到剪贴板！",
+        soldDupes: (n, c) => `已出售 ${n} 张重复卡，获得 ${c} 金币！`,
+        noDupes: "没有可出售的重复卡（每种至少保留 1 张）",
+        notEnoughCoins: "金币不足！多抽卡或出售重复卡可赚取金币",
+        giftClaimed: c => `🎁 领取每日星尘补给：+${c} 金币！`,
+        levelUp: lv => `🎉 升级至 Lv ${lv}！幸运值与奖励提升！`,
+        resetConfirm: "确定要清空所有卡牌、金币与成就进度吗？",
+        levelInfo: (lv, luck) => `当前等级 Lv ${lv}，总幸运加成 +${luck.toFixed(1)}%（等级与商店升级叠加生效）。`,
+        oddsLabel: {
+          N: "N · 芸芸众生",
+          R: "R · 时代工匠",
+          SR: "SR · 历史先驱",
+          SSR: "SSR · 传奇人物",
+          UR: "UR · 人类巨擘"
+        }
+      },
+      en: {
+        title: "1 in 100 Billion",
+        subtitle: "Draw one of every human who ever lived!",
+        heroTitle: "1 in 100 Billion",
+        heroSub: "From prehistoric gatherers to titans of history. Slide top line or click to rip.",
+        openPack: "Open Pack",
+        back: "Back",
+        flipAll: "Flip All",
+        share: "Share",
+        nextPack: "Next Pack",
+        collectionTitle: "Collection",
+        sellDupes: "Sell All Duplicates",
+        trophiesTitle: "Trophies",
+        marketTitle: "Market",
+        marketSub: "Spend Stardust Coins on boosted packs or permanent upgrades",
+        specialPacks: "Special Booster Packs",
+        upgrades: "Permanent Upgrades",
+        navHome: "Home",
+        navCollection: "Collection",
+        navTrophies: "Trophies",
+        navMarket: "Market",
+        infoTitle: "Live Drop Rates & Stats",
+        resetSave: "Reset Save",
+        close: "Close",
+        openedPacks: n => `Opened ${n} packs`,
+        uniqueCards: (u, t) => `${u} unique souls (${t} total cards)`,
+        trophiesDone: (d, t) => `${d} / ${t} Completed`,
+        tearHint: "← SLIDE OR CLICK TO OPEN →",
+        free: "FREE",
+        costCoins: c => `${c} Coins`,
+        stockCount: n => `Owned ×${n}`,
+        giftReady: "Claim Gift",
+        claimed: "Claimed",
+        claim: "Claim",
+        locked: "In Progress",
+        buy: "Buy",
+        maxed: "MAX",
+        all: "All",
+        favorites: "Favorites",
+        emptyCollection: "No cards match this filter yet. Rip a pack to discover humanity!",
+        favAdd: "❤ Favorite",
+        favRemove: "💔 Unfavorite",
+        sellOne: c => `Sell 1 Duplicate (+${c})`,
+        shareBtn: "📤 Share",
+        copied: "Copied pull summary to clipboard!",
+        soldDupes: (n, c) => `Sold ${n} duplicate cards for +${c} Coins!`,
+        noDupes: "No duplicates to sell (keeps at least 1 of each card)",
+        notEnoughCoins: "Not enough coins! Open packs or sell duplicates to earn more.",
+        giftClaimed: c => `🎁 Supply Gift claimed: +${c} Coins!`,
+        levelUp: lv => `🎉 Reached Lv ${lv}! Luck & bonuses increased!`,
+        resetConfirm: "Reset all cards, coins, and trophy progress?",
+        levelInfo: (lv, luck) => `Current Level Lv ${lv}. Total Luck Boost +${luck.toFixed(1)}% (Level + Upgrades).`,
+        oddsLabel: {
+          N: "N · Everyday Soul",
+          R: "R · Skilled Artisan",
+          SR: "SR · Pioneer",
+          SSR: "SSR · Legend",
+          UR: "UR · Titan of Humanity"
+        }
+      }
+    };
+
+    /* ======================== DATA POOLS ======================== */
+    const ERAS = [
+      { id: "prehistoric", zh: "史前时代", en: "Prehistoric", years: [-45000, -3500], svg: "spear",
+        regions: [["东非大裂谷","East Africa"],["两河流域","Mesopotamia"],["黄河沿岸","Yellow River"],["阿尔塔米拉","Altamira"],["安纳托利亚","Anatolia"]],
+        jobsN: [["采集者","Forager"],["燧石打制手","Flintknapper"],["洞穴守火人","Firekeeper"],["游牧猎手","Hunter"]],
+        jobsR: [["岩画绘者","Cave Painter"],["部落草药师","Tribal Healer"],["早期陶工","Early Potter"]],
+        names: ["Aka","Taru","Kael","Nima","Oru","Sava","Bora","Yuna","Moko","Lira","Daku","Ena"]
+      },
+      { id: "ancient", zh: "古代文明", en: "Ancient Era", years: [-3500, -500], svg: "pyramid",
+        regions: [["尼罗河谷","Nile Valley"],["巴比伦","Babylon"],["殷商中原","Shang China"],["印度河谷","Indus Valley"],["迈锡尼","Mycenae"]],
+        jobsN: [["运河农夫","Canal Farmer"],["泥砖工匠","Mudbrick Mason"],["陶罐商贩","Pottery Trader"],["织布女工","Loom Weaver"]],
+        jobsR: [["楔形文书吏","Cuneiform Scribe"],["青铜铸造师","Bronze Smith"],["星象观测员","Star Watcher"]],
+        names: ["Khensu","Shulgi","子昭","Ananya","Meren","Enlil","姜禾","Nabu","Tia","Rama","Sargon","Nefer"]
+      },
+      { id: "classical", zh: "古典时代", en: "Classical Era", years: [-500, 500], svg: "pillar",
+        regions: [["雅典","Athens"],["罗马","Rome"],["长安","Chang'an"],["亚历山大港","Alexandria"],["波斯波利斯","Persepolis"]],
+        jobsN: [["橄榄园主","Olive Grower"],["驿道信使","Road Courier"],["集市面包师","Market Baker"],["渡口船夫","Ferryman"]],
+        jobsR: [["丝路驼商","Silk Road Merchant"],["大图书馆抄写员","Library Scribe"],["石雕艺匠","Marble Sculptor"]],
+        names: ["Nikias","Livia","陈安","Marcus","Helena","李砚","Darius","Cassia","周明","Philo","Aurelia","张衡门生"]
+      },
+      { id: "medieval", zh: "中世纪", en: "Medieval", years: [500, 1450], svg: "shield",
+        regions: [["汴京","Kaifeng"],["巴格达","Baghdad"],["君士坦丁堡","Constantinople"],["京都","Kyoto"],["佛罗伦萨","Florence"]],
+        jobsN: [["磨坊主","Miller"],["铁匠学徒","Smith Apprentice"],["茶肆伙计","Teahouse Server"],["城墙哨兵","Wall Watchman"]],
+        jobsR: [["智慧宫译者","House of Wisdom Translator"],["雕版刻工","Woodblock Carver"],["航海制图师","Portolan Cartographer"]],
+        names: ["Alaric","Fatima","沈青","Beatrice","Kenji","Tariq","苏婉","Rowan","Haruka","Hasan","Clara","林远"]
+      },
+      { id: "earlymodern", zh: "近代早期", en: "Early Modern", years: [1450, 1780], svg: "compass",
+        regions: [["威尼斯","Venice"],["阿姆斯特丹","Amsterdam"],["江南苏州","Suzhou"],["江户","Edo"],["塞维利亚","Seville"]],
+        jobsN: [["码头搬运工","Dockworker"],["印刷厂排字工","Typesetter"],["丝绸织工","Silk Weaver"],["邮驿马夫","Post Rider"]],
+        jobsR: [["远洋领航员","Ocean Navigator"],["镜片磨制师","Lens Grinder"],["钟表机械师","Clockmaker"]],
+        names: ["Matteo","Hendrik","顾言","Sora","Isabel","Willem","许清","Lorenzo","Mei","Diego","Anna","周书"]
+      },
+      { id: "industrial", zh: "工业时代", en: "Industrial Era", years: [1780, 1945], svg: "gear",
+        regions: [["伦敦","London"],["纽约","New York"],["上海","Shanghai"],["巴黎","Paris"],["东京","Tokyo"]],
+        jobsN: [["铁路扳道工","Rail Switchman"],["纺纱厂工人","Mill Worker"],["报童","Newsboy"],["电报接线员","Telegraph Clerk"]],
+        jobsR: [["蒸汽机技师","Steam Engineer"],["银版摄影师","Daguerreotypist"],["战地护士","Field Nurse"]],
+        names: ["Arthur","Clara","陆明","Eleanor","Hiroshi","Samuel","林素","Victor","Marie","George","Yuki","陈敬"]
+      },
+      { id: "modern", zh: "现代纪元", en: "Modern Era", years: [1945, 2026], svg: "orbit",
+        regions: [["旧金山","San Francisco"],["北京","Beijing"],["首尔","Seoul"],["柏林","Berlin"],["圣保罗","São Paulo"]],
+        jobsN: [["深夜便利店员","Night Clerk"],["公交车司机","Bus Driver"],["小学教师","Grade Teacher"],["社区面包师","Bakery Chef"]],
+        jobsR: [["开源代码维护者","Open-Source Dev"],["急诊科医师","ER Physician"],["射电天文观测员","Radio Astronomer"]],
+        names: ["Liam","林知夏","Mateo","Hana","Noah","陈屿","Sofia","Minjun","Elena","Lucas","周舟","Amina"]
+      }
+    ];
+
+    const BIOS_N = [
+      ["在平凡的日出与日落之间，安静地支撑着家族的炉火。","Between quiet sunrises and sunsets, they kept the family hearth alive."],
+      ["名字未曾被刻在石碑上，却在邻里口耳相传的善意中活了一生。","Unrecorded in stone, yet remembered through a lifetime of quiet kindness."],
+      ["一生走过不到百里，却见证了季节更替与三代人的欢笑。","Rarely traveled beyond a hundred miles, yet witnessed three generations bloom."],
+      ["千亿分之一的微光，构成了人类文明最厚重的底色。","One quiet spark among a hundred billion—the bedrock of human civilization."]
+    ];
+
+    const BIOS_R = [
+      ["以一双巧手打磨技艺，将时代的手艺完整传给了下一代。","Mastered their craft with patient hands and passed it unbroken to the next era."],
+      ["曾在某次风雪夜做出关键抉择，悄然改写了数十人的命运。","Made a decisive choice one stormy night that quietly altered dozens of lives."],
+      ["日记与作品虽大多散佚，却仍能在历史缝隙中看见其才华闪光。","Though most of their works vanished, their craft still glints between the pages of history."]
+    ];
+
+    const CURATED = [
+      // SR - Pioneers (14)
+      { id:"sr_hypatia", rarity:"SR", era:"classical", svg:"star", years:"c. 355–415", zhName:"希帕提娅", enName:"Hypatia", zhTitle:"亚历山大城数学家与天文学家", enTitle:"Mathematician & Astronomer", zhRegion:"亚历山大港", enRegion:"Alexandria", zhBio:"古代世界最著名的女学者之一，守护着古典理性与星盘计算的最后火种。", enBio:"One of antiquity's greatest scholars, preserving geometry and astronomy in Alexandria." },
+      { id:"sr_cailun", rarity:"SR", era:"classical", svg:"scroll", years:"c. 50–121", zhName:"蔡伦", enName:"Cai Lun", zhTitle:"造纸术革新者", enTitle:"Inventor of Papermaking", zhRegion:"东汉洛阳", enRegion:"Han China", zhBio:"以树皮麻头织成轻薄纸张，让全人类的思想得以低成本跨越千年流传。", enBio:"Refined papermaking from bark and hemp, letting human thought travel across millennia." },
+      { id:"sr_zhenghe", rarity:"SR", era:"medieval", svg:"compass", years:"1371–1433", zhName:"郑和", enName:"Zheng He", zhTitle:"大明远洋舰队统帅", enTitle:"Ming Fleet Admiral", zhRegion:"明朝南京", enRegion:"Ming China", zhBio:"七下西洋，率庞大宝船舰队连通东亚、南洋与东非海岸线。", enBio:"Led seven monumental treasure voyages linking Asia, Arabia, and East Africa." },
+      { id:"sr_gutenberg", rarity:"SR", era:"earlymodern", svg:"scroll", years:"c. 1400–1468", zhName:"古腾堡", enName:"Johannes Gutenberg", zhTitle:"金属活字印刷先驱", enTitle:"Printing Press Pioneer", zhRegion:"美因茨", enRegion:"Mainz", zhBio:"改进机械活字印刷术，点燃了欧洲知识普及与信息爆炸的火炬。", enBio:"Pioneered mechanical movable-type printing, sparking a global knowledge revolution." },
+      { id:"sr_lovelace", rarity:"SR", era:"industrial", svg:"gear", years:"1815–1852", zhName:"阿达·洛夫莱斯", enName:"Ada Lovelace", zhTitle:"首位计算机程序员", enTitle:"First Computer Programmer", zhRegion:"伦敦", enRegion:"London", zhBio:"在电子计算机诞生百年前，便预见机器不仅能算数，还能谱写乐章。", enBio:"Wrote the first algorithm for a machine and envisioned computers creating music and art." },
+      { id:"sr_franklin", rarity:"SR", era:"modern", svg:"dna", years:"1920–1958", zhName:"罗莎琳德·富兰克林", enName:"Rosalind Franklin", zhTitle:"DNA双螺旋关键揭示者", enTitle:"X-Ray Crystallographer", zhRegion:"伦敦", enRegion:"London", zhBio:"拍下著名的“51号照片”，为人类破译生命密码提供了决定性证据。", enBio:"Captured Photo 51, revealing the X-ray diffraction pattern behind DNA's double helix." },
+      { id:"sr_ibnbattuta", rarity:"SR", era:"medieval", svg:"compass", years:"1304–1369", zhName:"伊本·白图泰", enName:"Ibn Battuta", zhTitle:"中世纪传奇旅行家", enTitle:"Great Medieval Explorer", zhRegion:"丹吉尔", enRegion:"Tangier", zhBio:"历时近三十年、跋涉逾十万公里，以双脚丈量亚非欧广袤世界。", enBio:"Traveled over 117,000 km across Africa, Asia, and Europe over three decades." },
+      { id:"sr_murasaki", rarity:"SR", era:"medieval", svg:"scroll", years:"c. 973–1014", zhName:"紫式部", enName:"Murasaki Shikibu", zhTitle:"《源氏物语》作者", enTitle:"Author of Tale of Genji", zhRegion:"平安京", enRegion:"Heian Kyoto", zhBio:"以细腻幽微的物哀笔触，写就世界文学史上最早的长篇心理小说。", enBio:"Penned The Tale of Genji, widely celebrated as the world's first psychological novel." },
+      { id:"sr_archimedes", rarity:"SR", era:"classical", svg:"gear", years:"c. 287–212 BCE", zhName:"阿基米德", enName:"Archimedes", zhTitle:"力学与几何大师", enTitle:"Master of Mechanics", zhRegion:"叙拉古", enRegion:"Syracuse", zhBio:"“给我一个支点，我能撬动地球。”古典时代最具想象力的科学头脑。", enBio:"Master of levers, buoyancy, and calculus precursors who shouted 'Eureka!' to history." },
+      { id:"sr_nightingale", rarity:"SR", era:"industrial", svg:"star", years:"1820–1910", zhName:"南丁格尔", enName:"Florence Nightingale", zhTitle:"现代护理学奠基人", enTitle:"Founder of Modern Nursing", zhRegion:"英国", enRegion:"Britain", zhBio:"既是提灯女神，也是用数据图表拯救无数生命的数据可视化先驱。", enBio:"The Lady with the Lamp—and a trailblazing statistician who saved lives with data." },
+      { id:"sr_shenkuo", rarity:"SR", era:"medieval", svg:"compass", years:"1031–1095", zhName:"沈括", enName:"Shen Kuo", zhTitle:"《梦溪笔谈》博学者", enTitle:"Song Dynasty Polymath", zhRegion:"北宋钱塘", enRegion:"Song China", zhBio:"最早记载磁偏角与活字印刷，横跨天文、地质与声学的宋代全才。", enBio:"Polymath who documented magnetic declination, movable type, and geological fossils." },
+      { id:"sr_alkhwarizmi", rarity:"SR", era:"medieval", svg:"star", years:"c. 780–850", zhName:"花剌子模", enName:"Al-Khwarizmi", zhTitle:"代数学与算法之父", enTitle:"Father of Algebra", zhRegion:"巴格达", enRegion:"Baghdad", zhBio:"他的著作赋予了“代数”之名，他的拉丁化名字则演变为今天的“算法”。", enBio:"His treatise gave us the word 'algebra', and his name gave us 'algorithm'." },
+
+      // SSR - Legends (12)
+      { id:"ssr_curie", rarity:"SSR", era:"industrial", svg:"atom", years:"1867–1934", zhName:"玛丽·居里", enName:"Marie Curie", zhTitle:"两度诺贝尔奖得主", enTitle:"Double Nobel Laureate", zhRegion:"华沙 / 巴黎", enRegion:"Warsaw / Paris", zhBio:"在简陋棚屋中提炼出镭的微光，首位横跨物理与化学双领域获诺奖的传奇。", enBio:"Pioneered radioactivity research and became the only person to win Nobel Prizes in two sciences." },
+      { id:"ssr_tesla", rarity:"SSR", era:"industrial", svg:"bolt", years:"1856–1943", zhName:"尼古拉·特斯拉", enName:"Nikola Tesla", zhTitle:"交流电魔法师", enTitle:"Master of Alternating Current", zhRegion:"塞尔维亚 / 美国", enRegion:"Serbia / USA", zhBio:"以交流电照亮整颗星球，脑海中旋转着超越时代的无线能量蓝图。", enBio:"Illuminated the modern world with alternating current and visionary electromagnetic designs." },
+      { id:"ssr_mozart", rarity:"SSR", era:"earlymodern", svg:"music", years:"1756–1791", zhName:"莫扎特", enName:"W. A. Mozart", zhTitle:"古典乐派奇迹神童", enTitle:"Virtuoso Composer", zhRegion:"萨尔茨堡 / 维也纳", enRegion:"Vienna", zhBio:"短短三十五年留下六百余部璀璨乐章，仿佛天生与宇宙旋律共振。", enBio:"Composed over 600 luminous works in 35 years, redefining musical perfection." },
+      { id:"ssr_libai", rarity:"SSR", era:"medieval", svg:"moon", years:"701–762", zhName:"李白", enName:"Li Bai", zhTitle:"盛唐诗仙", enTitle:"Immortal Poet of Tang", zhRegion:"大唐", enRegion:"Tang China", zhBio:"绣口一吐便是半个盛唐，仗剑饮酒间写尽山河壮阔与自由孤傲。", enBio:"The Immortal Poet whose bold, soaring verses captured the golden spirit of the Tang." },
+      { id:"ssr_turing", rarity:"SSR", era:"modern", svg:"orbit", years:"1912–1954", zhName:"艾伦·图灵", enName:"Alan Turing", zhTitle:"人工智能与计算机之父", enTitle:"Father of Computer Science", zhRegion:"英国", enRegion:"Britain", zhBio:"提出图灵机与图灵测试，亲手推开了数字智能时代的大门。", enBio:"Defined computation with the Turing Machine and laid the foundations of AI." },
+      { id:"ssr_galileo", rarity:"SSR", era:"earlymodern", svg:"star", years:"1564–1642", zhName:"伽利略", enName:"Galileo Galilei", zhTitle:"现代观测天文学之父", enTitle:"Father of Observational Astronomy", zhRegion:"比萨 / 佛罗伦萨", enRegion:"Italy", zhBio:"将望远镜指向木星卫星，在沉默中低语：“然而，地球仍在转动。”", enBio:"Turned the telescope toward Jupiter's moons and championed empirical science." },
+      { id:"ssr_darwin", rarity:"SSR", era:"industrial", svg:"dna", years:"1809–1882", zhName:"查尔斯·达尔文", enName:"Charles Darwin", zhTitle:"自然选择进化论提出者", enTitle:"Naturalist & Evolutionist", zhRegion:"英国", enRegion:"Britain", zhBio:"搭乘小猎犬号环游世界，以《物种起源》重塑了人类对生命之树的理解。", enBio:"Sailed aboard HMS Beagle and unveiled natural selection in On the Origin of Species." },
+      { id:"ssr_shakespeare", rarity:"SSR", era:"earlymodern", svg:"crown", years:"1564–1616", zhName:"莎士比亚", enName:"William Shakespeare", zhTitle:"斯特拉特福吟游诗人", enTitle:"The Bard of Avon", zhRegion:"英格兰", enRegion:"England", zhBio:"在环球剧场的木舞台上，道尽了人性全部的悲欢、野心与柔情。", enBio:"Mapped the full spectrum of human passion, tragedy, and wit across timeless plays." },
+      { id:"ssr_cleopatra", rarity:"SSR", era:"classical", svg:"pyramid", years:"69–30 BCE", zhName:"克利奥帕特拉七世", enName:"Cleopatra VII", zhTitle:"托勒密埃及末代女王", enTitle:"Last Pharaoh of Egypt", zhRegion:"亚历山大港", enRegion:"Egypt", zhBio:"精通九国语言的政治家，在帝国风云变幻中以智慧博弈整个地中海。", enBio:"Polyglot strategist and diplomat who navigated the stormy twilight of ancient Egypt." },
+      { id:"ssr_suntzu", rarity:"SSR", era:"classical", svg:"shield", years:"c. 544–496 BCE", zhName:"孙武", enName:"Sun Tzu", zhTitle:"兵圣 · 《孙子兵法》作者", enTitle:"Master Strategist", zhRegion:"春秋吴国", enRegion:"Ancient China", zhBio:"“不战而屈人之兵，善之善者也。”十三篇兵法穿越两千五百年仍熠熠生辉。", enBio:"Author of The Art of War, teaching that supreme excellence is winning without fighting." },
+
+      // UR - Titans of Humanity (8)
+      { id:"ur_davinci", rarity:"UR", era:"earlymodern", svg:"ur_vitruvian", years:"1452–1519", zhName:"列奥纳多·达·芬奇", enName:"Leonardo da Vinci", zhTitle:"文艺复兴终极通才", enTitle:"Ultimate Renaissance Polymath", zhRegion:"佛罗伦萨 / 米兰", enRegion:"Italy", zhBio:"左手解剖与飞行器草图，右手《蒙娜丽莎》，在艺术与科学的交界处独自领跑数百年。", enBio:"Painter of the Mona Lisa and designer of flying machines—art and science fused in one mind." },
+      { id:"ur_einstein", rarity:"UR", era:"modern", svg:"ur_relativity", years:"1879–1955", zhName:"阿尔伯特·爱因斯坦", enName:"Albert Einstein", zhTitle:"相对论缔造者", enTitle:"Architect of Relativity", zhRegion:"乌尔姆 / 普林斯顿", enRegion:"Germany / USA", zhBio:"仅凭思想实验便弯曲了时空与光线，以 E=mc² 写下宇宙最深邃的诗行。", enBio:"Bent space and time with pure thought, rewriting the fabric of the cosmos with E=mc²." },
+      { id:"ur_newton", rarity:"UR", era:"earlymodern", svg:"ur_prism", years:"1643–1727", zhName:"艾萨克·牛顿", enName:"Isaac Newton", zhTitle:"经典力学与微积分奠基人", enTitle:"Architect of Classical Physics", zhRegion:"英格兰", enRegion:"England", zhBio:"用万有引力将苹果坠落与星辰运转合而为一，为人类点亮了理性宇宙的明灯。", enBio:"Unified falling apples and orbiting planets under universal laws of motion and gravity." },
+      { id:"ur_confucius", rarity:"UR", era:"classical", svg:"ur_scroll", years:"551–479 BCE", zhName:"孔子", enName:"Confucius", zhTitle:"至圣先师 · 儒家奠基人", enTitle:"Sage of East Asia", zhRegion:"春秋鲁国", enRegion:"Ancient China", zhBio:"有教无类，周游列国十四载，其仁爱礼乐思想深植东亚文明两千五百载。", enBio:"Shaped East Asian ethics, education, and harmony across more than two millennia." },
+      { id:"ur_socrates", rarity:"UR", era:"classical", svg:"ur_flame", years:"c. 470–399 BCE", zhName:"苏格拉底", enName:"Socrates", zhTitle:"西方哲学之父", enTitle:"Father of Western Philosophy", zhRegion:"雅典", enRegion:"Athens", zhBio:"一生未留一字著述，却以不断追问“未经审视的人生不值得过”唤醒人类理性。", enBio:"Left no written works yet awakened philosophy by asking relentless questions in the agora." },
+      { id:"ur_beethoven", rarity:"UR", era:"industrial", svg:"ur_symphony", years:"1770–1827", zhName:"路德维希·范·贝多芬", enName:"Ludwig van Beethoven", zhTitle:"扼住命运咽喉的乐圣", enTitle:"Titan of Symphony", zhRegion:"波恩 / 维也纳", enRegion:"Germany / Austria", zhBio:"在完全失聪的寂静世界里，谱写出响彻全人类心灵的《欢乐颂》。", enBio:"In complete silence of deafness, composed the Ninth Symphony—an eternal hymn to humanity." },
+      { id:"ur_qinshihuang", rarity:"UR", era:"classical", svg:"ur_crown", years:"259–210 BCE", zhName:"嬴政（秦始皇）", enName:"Qin Shi Huang", zhTitle:"华夏大一统始皇帝", enTitle:"First Emperor of China", zhRegion:"咸阳", enRegion:"Qin China", zhBio:"书同文、车同轨、统一度量衡，铸就跨越两千年的大一统帝国格局。", enBio:"Unified China, standardized script and measures, and left the Terracotta Army to eternity." },
+      { id:"ur_aristotle", rarity:"UR", era:"classical", svg:"ur_orbit", years:"384–322 BCE", zhName:"亚里士多德", enName:"Aristotle", zhTitle:"百科全书式哲学巨匠", enTitle:"The First Teacher", zhRegion:"斯塔吉拉 / 雅典", enRegion:"Ancient Greece", zhBio:"为逻辑学、生物学、伦理学与政治学搭建框架，堪称古典世界的知识总汇。", enBio:"Systematized logic, biology, ethics, and politics, anchoring scholarship for centuries." }
+    ];
+
+    const PACK_TYPES = [
+      { id: "standard", theme: "standard", cost: 0, zh: "千亿人类包", en: "Humanity Pack", edition: "CORE SERIES",
+        zhDesc: "免费无限开启，包含全部 7 个时代的芸芸众生与历史伟人。",
+        enDesc: "Free unlimited pulls spanning all 7 eras of human history.",
+        rates: { N: 66, R: 24, SR: 7.4, SSR: 2.1, UR: 0.5 }
+      },
+      { id: "ancient", theme: "ancient", cost: 120, zh: "文明起源包", en: "Origins Pack", edition: "ANCIENT BOOST",
+        zhDesc: "高概率抽出史前、古代与古典时代先驱与巨擘，R 级保底。",
+        enDesc: "Guaranteed R+ with boosted SR/SSR/UR from early civilizations.",
+        rates: { N: 0, R: 68, SR: 22, SSR: 8, UR: 2 }
+      },
+      { id: "golden", theme: "golden", cost: 350, zh: "黄金星耀包", en: "Golden Mind Pack", edition: "SR+ GUARANTEED",
+        zhDesc: "保底 SR 及以上历史人物，SSR 与 UR 爆率大幅飙升！",
+        enDesc: "Guaranteed SR or higher! Massive boost to SSR & UR legends.",
+        rates: { N: 0, R: 0, SR: 68, SSR: 25, UR: 7 }
+      },
+      { id: "prismatic", theme: "prismatic", cost: 900, zh: "奇点全息包", en: "Singularity Pack", edition: "SSR+ GUARANTEED",
+        zhDesc: "终极典藏卡包！保底 SSR 传奇人物，高达 28% 概率直出 UR 人类巨擘！",
+        enDesc: "Ultimate collector pack! Guaranteed SSR+ with a 28% UR chance.",
+        rates: { N: 0, R: 0, SR: 0, SSR: 72, UR: 28 }
+      }
+    ];
+
+    const UPGRADES = [
+      { id: "luck", icon: "🍀", maxLv: 8, baseCost: 100, mult: 1.85,
+        zhName: "命运幸运增幅", enName: "Destiny Luck",
+        zhDesc: lv => `每级提升稀有卡权重（当前 +${lv * 18}% SR/SSR/UR 权重）`,
+        enDesc: lv => `Boosts high-rarity card weights (+${lv * 18}% SR/SSR/UR weight)`
+      },
+      { id: "coins", icon: "✦", maxLv: 8, baseCost: 120, mult: 1.8,
+        zhName: "星尘炼金精通", enName: "Stardust Alchemy",
+        zhDesc: lv => `抽卡与出售重复卡金币收益 +${lv * 25}%`,
+        enDesc: lv => `Increases coins from pulls & selling duplicates by +${lv * 25}%`
+      },
+      { id: "xp", icon: "📘", maxLv: 6, baseCost: 90, mult: 1.75,
+        zhName: "历史洞察加速", enName: "Historical Insight",
+        zhDesc: lv => `开包经验值获取 +${lv * 30}%（升级永久加幸运）`,
+        enDesc: lv => `Pack XP gained +${lv * 30}% (leveling up boosts luck)`
+      }
+    ];
+
+    const TROPHIES = [
+      { id:"t_p1", icon:"📦", reward:40, zh:"初次相遇", en:"First Encounter", zhDesc:"开启你的第 1 个卡包", enDesc:"Open your first pack", check:s=>s.packsOpened, target:1 },
+      { id:"t_p15", icon:"⚡", reward:120, zh:"撕包上瘾", en:"Pack Ripper", zhDesc:"累计开启 15 个卡包", enDesc:"Open 15 packs", check:s=>s.packsOpened, target:15 },
+      { id:"t_p60", icon:"🌌", reward:350, zh:"时光旅人", en:"Time Traveler", zhDesc:"累计开启 60 个卡包", enDesc:"Open 60 packs", check:s=>s.packsOpened, target:60 },
+      { id:"t_r", icon:"💠", reward:50, zh:"时代微光", en:"Blue Spark", zhDesc:"收集到 1 张 R 级卡牌", enDesc:"Collect an R card", check:s=>countRarity(s,"R"), target:1 },
+      { id:"t_sr", icon:"🔮", reward:120, zh:"历史先驱", en:"Pioneer Found", zhDesc:"收集到 1 张 SR 级卡牌", enDesc:"Collect an SR card", check:s=>countRarity(s,"SR"), target:1 },
+      { id:"t_ssr", icon:"🌟", reward:260, zh:"金色传奇", en:"Golden Legend", zhDesc:"收集到 1 张 SSR 级卡牌", enDesc:"Collect an SSR card", check:s=>countRarity(s,"SSR"), target:1 },
+      { id:"t_ur", icon:"🌈", reward:600, zh:"千亿分之一", en:"1 in 100 Billion", zhDesc:"抽中 1 张 UR 人类巨擘", enDesc:"Draw a UR Titan of Humanity", check:s=>countRarity(s,"UR"), target:1 },
+      { id:"t_ur3", icon:"👑", reward:1200, zh:"万神殿藏家", en:"Pantheon Keeper", zhDesc:"收集 3 种不同 UR 巨擘", enDesc:"Collect 3 unique UR cards", check:s=>countRarity(s,"UR"), target:3 },
+      { id:"t_u15", icon:"📚", reward:150, zh:"初具规模", en:"Budding Archive", zhDesc:"图鉴收录 15 种不同灵魂", enDesc:"Collect 15 unique cards", check:s=>Object.keys(s.collection).length, target:15 },
+      { id:"t_u40", icon:"🏛️", reward:400, zh:"文明档案馆", en:"Living Museum", zhDesc:"图鉴收录 40 种不同灵魂", enDesc:"Collect 40 unique cards", check:s=>Object.keys(s.collection).length, target:40 },
+      { id:"t_era", icon:"🧭", reward:220, zh:"七大纪元", en:"Across All Eras", zhDesc:"集齐全部 7 个历史时代的卡牌", enDesc:"Collect cards from all 7 eras", check:s=>countEras(s), target:7 },
+      { id:"t_lv5", icon:"🎖️", reward:300, zh:"资深藏家", en:"Master Collector", zhDesc:"账号等级达到 Lv 5", enDesc:"Reach Collector Level 5", check:s=>s.level, target:5 }
+    ];
+
+    const SELL_VALUES = { N: 4, R: 12, SR: 45, SSR: 150, UR: 500 };
+    const PULL_COINS = { N: 2, R: 6, SR: 20, SSR: 60, UR: 200 };
+
+    /* ======================== STATE ======================== */
+    const SAVE_KEY = "one_in_100b_save_v1";
+    const defaultState = () => ({
+      lang: "zh",
+      sound: true,
+      level: 1,
+      xp: 0,
+      coins: 120,
+      packsOpened: 0,
+      selectedPack: "standard",
+      pullMode: 1,
+      packStock: { ancient: 0, golden: 0, prismatic: 0 },
+      upgrades: { luck: 0, coins: 0, xp: 0 },
+      collection: {}, // cardId -> { ...card, count, fav }
+      claimedTrophies: {},
+      nextGiftAt: 0
+    });
+
+    let state = loadState();
+    let currentFilter = "ALL";
+    let lastRevealCards = [];
+    let inspectingCardId = null;
+    let isOpening = false;
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(SAVE_KEY);
+        if (!raw) return defaultState();
+        const parsed = JSON.parse(raw);
+        return {
+          ...defaultState(),
+          ...parsed,
+          packStock: { ...defaultState().packStock, ...(parsed.packStock || {}) },
+          upgrades: { ...defaultState().upgrades, ...(parsed.upgrades || {}) }
+        };
+      } catch {
+        return defaultState();
+      }
+    }
+
+    function saveState() {
+      try { localStorage.setItem(SAVE_KEY, JSON.stringify(state)); } catch {}
+    }
+
+    function countRarity(s, r) {
+      return Object.values(s.collection).filter(c => c.rarity === r).length;
+    }
+
+    function countEras(s) {
+      return new Set(Object.values(s.collection).map(c => c.era)).size;
+    }
+
+    function xpNeeded(lv) {
+      return Math.floor(60 * Math.pow(1.38, lv - 1));
+    }
+
+    function getCoinMultiplier() {
+      return 1 + state.upgrades.coins * 0.25 + (state.level - 1) * 0.05;
+    }
+
+    function getLuckFactor() {
+      return 1 + state.upgrades.luck * 0.18 + (state.level - 1) * 0.06;
+    }
+
+    function getAdjustedRates(pack) {
+      const luck = getLuckFactor();
+      const base = { ...pack.rates };
+      if (base.N > 0) {
+        const boostedSR = base.SR * luck;
+        const boostedSSR = base.SSR * (1 + (luck - 1) * 1.15);
+        const boostedUR = base.UR * (1 + (luck - 1) * 1.35);
+        const extra = (boostedSR - base.SR) + (boostedSSR - base.SSR) + (boostedUR - base.UR);
+        base.SR = boostedSR;
+        base.SSR = boostedSSR;
+        base.UR = boostedUR;
+        base.N = Math.max(25, base.N - extra);
+      } else {
+        base.SSR *= (1 + (luck - 1) * 0.6);
+        base.UR *= (1 + (luck - 1) * 0.85);
+      }
+      const sum = base.N + base.R + base.SR + base.SSR + base.UR;
+      for (const k of Object.keys(base)) base[k] = (base[k] / sum) * 100;
+      return base;
+    }
+
+    /* ======================== WEB AUDIO SYNTH ======================== */
+    let audioCtx = null;
+    function getAudio() {
+      if (!state.sound) return null;
+      if (!audioCtx) {
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        if (Ctx) audioCtx = new Ctx();
+      }
+      if (audioCtx && audioCtx.state === "suspended") audioCtx.resume();
+      return audioCtx;
+    }
+
+    function playTone(freq, dur, type = "sine", vol = 0.12, delay = 0) {
+      const ctx = getAudio();
+      if (!ctx) return;
+      const now = ctx.currentTime + delay;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, now);
+      gain.gain.setValueAtTime(0.0001, now);
+      gain.gain.exponentialRampToValueAtTime(vol, now + 0.015);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(now);
+      osc.stop(now + dur + 0.02);
+    }
+
+    function playRipSound() {
+      const ctx = getAudio();
+      if (!ctx) return;
+      const bufferSize = ctx.sampleRate * 0.24;
+      const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+      const data = buffer.getChannelData(0);
+      for (let i = 0; i < bufferSize; i++) {
+        data[i] = (Math.random() * 2 - 1) * (1 - i / bufferSize);
+      }
+      const noise = ctx.createBufferSource();
+      noise.buffer = buffer;
+      const filter = ctx.createBiquadFilter();
+      filter.type = "bandpass";
+      filter.frequency.setValueAtTime(1400, ctx.currentTime);
+      filter.frequency.exponentialRampToValueAtTime(4200, ctx.currentTime + 0.22);
+      const gain = ctx.createGain();
+      gain.gain.setValueAtTime(0.22, ctx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.24);
+      noise.connect(filter);
+      filter.connect(gain);
+      gain.connect(ctx.destination);
+      noise.start();
+    }
+
+    function playRaritySound(rarity) {
+      if (rarity === "N") {
+        playTone(320, 0.12, "triangle", 0.08);
+      } else if (rarity === "R") {
+        playTone(440, 0.16, "triangle", 0.1, 0);
+        playTone(554.37, 0.22, "sine", 0.11, 0.07);
+      } else if (rarity === "SR") {
+        [523.25, 659.25, 783.99].forEach((f, i) => playTone(f, 0.28, "sine", 0.12, i * 0.07));
+      } else if (rarity === "SSR") {
+        [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => playTone(f, 0.42, "triangle", 0.14, i * 0.08));
+      } else if (rarity === "UR") {
+        [392, 523.25, 659.25, 783.99, 1046.5, 1318.5].forEach((f, i) => {
+          playTone(f, 0.65, "triangle", 0.15, i * 0.07);
+          playTone(f * 1.5, 0.5, "sine", 0.07, i * 0.07 + 0.03);
+        });
+      }
+    }
+
+    function playCoinSound() {
+      playTone(987.77, 0.12, "sine", 0.1, 0);
+      playTone(1318.5, 0.2, "sine", 0.1, 0.06);
+    }
+
+    /* ======================== PARTICLE CANVAS ======================== */
+    const canvas = document.getElementById("fxCanvas");
+    const c2d = canvas.getContext("2d");
+    let particles = [];
+
+    function resizeCanvas() {
+      canvas.width = window.innerWidth * devicePixelRatio;
+      canvas.height = window.innerHeight * devicePixelRatio;
+      c2d.setTransform(devicePixelRatio, 0, 0, devicePixelRatio, 0, 0);
+    }
+    window.addEventListener("resize", resizeCanvas);
+    resizeCanvas();
+
+    function spawnBurst(x, y, colors, count = 36, speed = 7) {
+      for (let i = 0; i < count; i++) {
+        const angle = Math.random() * Math.PI * 2;
+        const vel = (0.35 + Math.random() * 0.9) * speed;
+        particles.push({
+          x, y,
+          vx: Math.cos(angle) * vel,
+          vy: Math.sin(angle) * vel - 1.5,
+          size: 2 + Math.random() * 4,
+          color: colors[Math.floor(Math.random() * colors.length)],
+          life: 1,
+          decay: 0.015 + Math.random() * 0.02
+        });
+      }
+    }
+
+    function burstForRarity(rarity) {
+      const cx = window.innerWidth / 2;
+      const cy = window.innerHeight * 0.44;
+      if (rarity === "UR") {
+        const rainbow = ["#ff5f6d", "#ffc371", "#38ef7d", "#00d2ff", "#c084fc", "#ffffff"];
+        spawnBurst(cx, cy, rainbow, 90, 11);
+        setTimeout(() => spawnBurst(cx - 120, cy - 60, rainbow, 55, 9), 180);
+        setTimeout(() => spawnBurst(cx + 120, cy - 40, rainbow, 55, 9), 340);
+      } else if (rarity === "SSR") {
+        spawnBurst(cx, cy, ["#fbbf24", "#fde68a", "#f59e0b", "#ffffff"], 65, 9);
+      } else if (rarity === "SR") {
+        spawnBurst(cx, cy, ["#c084fc", "#e9d5ff", "#818cf8"], 40, 7);
+      } else if (rarity === "R") {
+        spawnBurst(cx, cy, ["#38bdf8", "#bae6fd"], 24, 5.5);
+      }
+    }
+
+    function tickParticles() {
+      c2d.clearRect(0, 0, window.innerWidth, window.innerHeight);
+      for (let i = particles.length - 1; i >= 0; i--) {
+        const p = particles[i];
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vy += 0.14;
+        p.vx *= 0.985;
+        p.life -= p.decay;
+        if (p.life <= 0) {
+          particles.splice(i, 1);
+          continue;
+        }
+        c2d.globalAlpha = p.life;
+        c2d.fillStyle = p.color;
+        c2d.beginPath();
+        c2d.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+        c2d.fill();
+      }
+      c2d.globalAlpha = 1;
+      requestAnimationFrame(tickParticles);
+    }
+    tickParticles();
+
+    /* ======================== ORIGINAL SVG ART ======================== */
+    function getEmblemSVG(key, rarity) {
+      const stroke = rarity === "UR" ? "url(#urGrad)" :
+                     rarity === "SSR" ? "#fbbf24" :
+                     rarity === "SR" ? "#d8b4fe" :
+                     rarity === "R" ? "#38bdf8" : "#94a3b8";
+      const defs = `<defs><linearGradient id="urGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#ff5f6d"/><stop offset="33%" stop-color="#ffc371"/>
+        <stop offset="66%" stop-color="#38ef7d"/><stop offset="100%" stop-color="#38bdf8"/>
+      </linearGradient></defs>`;
+
+      const shapes = {
+        spear: `<path d="M24 76 L74 26 M62 24 L76 24 L76 38 M32 68 L44 68" stroke="${stroke}" stroke-width="4" stroke-linecap="round" fill="none"/><circle cx="50" cy="50" r="34" stroke="${stroke}" stroke-opacity=".3" stroke-width="2" fill="none"/>`,
+        pyramid: `<polygon points="50,18 82,76 18,76" stroke="${stroke}" stroke-width="3.5" fill="none"/><line x1="50" y1="18" x2="62" y2="76" stroke="${stroke}" stroke-opacity=".5" stroke-width="2"/><circle cx="50" cy="46" r="6" fill="${stroke}"/>`,
+        pillar: `<rect x="26" y="22" width="48" height="8" rx="2" stroke="${stroke}" stroke-width="3" fill="none"/><rect x="24" y="72" width="52" height="8" rx="2" stroke="${stroke}" stroke-width="3" fill="none"/><line x1="36" y1="30" x2="36" y2="72" stroke="${stroke}" stroke-width="3.5"/><line x1="50" y1="30" x2="50" y2="72" stroke="${stroke}" stroke-width="3.5"/><line x1="64" y1="30" x2="64" y2="72" stroke="${stroke}" stroke-width="3.5"/>`,
+        shield: `<path d="M50 16 L78 26 V50 C78 68 64 79 50 86 C36 79 22 68 22 50 V26 Z" stroke="${stroke}" stroke-width="3.5" fill="none"/><path d="M50 28 V74 M34 48 H66" stroke="${stroke}" stroke-opacity=".6" stroke-width="2.5"/>`,
+        compass: `<circle cx="50" cy="50" r="32" stroke="${stroke}" stroke-width="3" fill="none"/><polygon points="50,20 58,50 50,80 42,50" stroke="${stroke}" stroke-width="2.5" fill="none"/><circle cx="50" cy="50" r="5" fill="${stroke}"/>`,
+        gear: `<circle cx="50" cy="50" r="18" stroke="${stroke}" stroke-width="4" fill="none"/><circle cx="50" cy="50" r="6" fill="${stroke}"/><path d="M50 16 V28 M50 72 V84 M16 50 H28 M72 50 H84 M26 26 L34 34 M66 66 L74 74 M74 26 L66 34 M34 66 L26 74" stroke="${stroke}" stroke-width="5" stroke-linecap="round"/>`,
+        orbit: `<circle cx="50" cy="50" r="10" fill="${stroke}"/><ellipse cx="50" cy="50" rx="36" ry="14" transform="rotate(-28 50 50)" stroke="${stroke}" stroke-width="2.5" fill="none"/><ellipse cx="50" cy="50" rx="36" ry="14" transform="rotate(28 50 50)" stroke="${stroke}" stroke-width="2.5" fill="none"/>`,
+        star: `<polygon points="50,14 59,39 85,39 64,55 72,81 50,65 28,81 36,55 15,39 41,39" stroke="${stroke}" stroke-width="3" fill="none"/>`,
+        scroll: `<rect x="26" y="22" width="48" height="56" rx="6" stroke="${stroke}" stroke-width="3.2" fill="none"/><line x1="36" y1="38" x2="64" y2="38" stroke="${stroke}" stroke-width="2.8"/><line x1="36" y1="50" x2="64" y2="50" stroke="${stroke}" stroke-width="2.8"/><line x1="36" y1="62" x2="54" y2="62" stroke="${stroke}" stroke-width="2.8"/>`,
+        dna: `<path d="M32 18 C68 32, 32 68, 68 82" stroke="${stroke}" stroke-width="3.5" fill="none"/><path d="M68 18 C32 32, 68 68, 32 82" stroke="${stroke}" stroke-width="3.5" fill="none"/><line x1="39" y1="32" x2="61" y2="32" stroke="${stroke}" stroke-width="2.5"/><line x1="36" y1="50" x2="64" y2="50" stroke="${stroke}" stroke-width="2.5"/><line x1="39" y1="68" x2="61" y2="68" stroke="${stroke}" stroke-width="2.5"/>`,
+        atom: `<circle cx="50" cy="50" r="7" fill="${stroke}"/><ellipse cx="50" cy="50" rx="34" ry="13" stroke="${stroke}" stroke-width="2.5" fill="none"/><ellipse cx="50" cy="50" rx="34" ry="13" transform="rotate(60 50 50)" stroke="${stroke}" stroke-width="2.5" fill="none"/><ellipse cx="50" cy="50" rx="34" ry="13" transform="rotate(120 50 50)" stroke="${stroke}" stroke-width="2.5" fill="none"/>`,
+        bolt: `<polygon points="56,14 26,54 48,54 42,86 74,44 52,44" stroke="${stroke}" stroke-width="3.2" fill="none" stroke-linejoin="round"/>`,
+        music: `<path d="M40 72 V28 L74 20 V64" stroke="${stroke}" stroke-width="3.5" fill="none" stroke-linejoin="round"/><circle cx="33" cy="72" r="8" stroke="${stroke}" stroke-width="3" fill="none"/><circle cx="67" cy="64" r="8" stroke="${stroke}" stroke-width="3" fill="none"/>`,
+        moon: `<path d="M62 20 A32 32 0 1 0 80 66 A24 24 0 1 1 62 20 Z" stroke="${stroke}" stroke-width="3.2" fill="none"/><circle cx="68" cy="34" r="3" fill="${stroke}"/>`,
+        crown: `<path d="M18 72 L24 34 L42 52 L50 26 L58 52 L76 34 L82 72 Z" stroke="${stroke}" stroke-width="3.5" fill="none" stroke-linejoin="round"/>`,
+        ur_vitruvian: `<circle cx="50" cy="50" r="36" stroke="${stroke}" stroke-width="2.5" fill="none"/><rect x="22" y="22" width="56" height="56" stroke="${stroke}" stroke-opacity=".6" stroke-width="2" fill="none"/><circle cx="50" cy="32" r="7" stroke="${stroke}" stroke-width="2.8" fill="none"/><path d="M50 39 V62 M26 44 H74 M50 62 L34 78 M50 62 L66 78" stroke="${stroke}" stroke-width="2.8" stroke-linecap="round"/>`,
+        ur_relativity: `<circle cx="50" cy="50" r="36" stroke="${stroke}" stroke-width="2.2" stroke-dasharray="5 4" fill="none"/><path d="M16 50 Q50 18 84 50 Q50 82 16 50 Z" stroke="${stroke}" stroke-width="3" fill="none"/><circle cx="50" cy="50" r="10" fill="${stroke}"/>`,
+        ur_prism: `<polygon points="50,18 82,76 18,76" stroke="${stroke}" stroke-width="3.2" fill="none"/><line x1="8" y1="54" x2="36" y2="48" stroke="#ffffff" stroke-width="3"/><line x1="63" y1="46" x2="92" y2="34" stroke="#ff5f6d" stroke-width="2.5"/><line x1="65" y1="50" x2="92" y2="50" stroke="#38ef7d" stroke-width="2.5"/><line x1="67" y1="54" x2="92" y2="66" stroke="#38bdf8" stroke-width="2.5"/>`,
+        ur_scroll: `<circle cx="50" cy="50" r="36" stroke="${stroke}" stroke-width="2.5" fill="none"/><rect x="30" y="24" width="40" height="52" rx="4" stroke="${stroke}" stroke-width="3" fill="none"/><path d="M40 38 H60 M40 50 H60 M40 62 H54" stroke="${stroke}" stroke-width="3" stroke-linecap="round"/>`,
+        ur_flame: `<path d="M50 16 C66 34 74 48 70 64 C66 78 58 84 50 84 C42 84 34 78 30 64 C26 48 34 34 50 16 Z" stroke="${stroke}" stroke-width="3.2" fill="none"/><path d="M50 42 C58 52 58 66 50 74 C42 66 42 52 50 42 Z" fill="${stroke}"/>`,
+        ur_symphony: `<circle cx="50" cy="50" r="36" stroke="${stroke}" stroke-width="2.2" fill="none"/><path d="M36 68 V30 L68 22 V60" stroke="${stroke}" stroke-width="3.6" fill="none"/><circle cx="30" cy="68" r="7" fill="${stroke}"/><circle cx="62" cy="60" r="7" fill="${stroke}"/>`,
+        ur_crown: `<circle cx="50" cy="50" r="38" stroke="${stroke}" stroke-width="2" stroke-dasharray="4 4" fill="none"/><path d="M22 68 L28 36 L43 50 L50 26 L57 50 L72 36 L78 68 Z" stroke="${stroke}" stroke-width="3.4" fill="none" stroke-linejoin="round"/>`,
+        ur_orbit: `<circle cx="50" cy="50" r="35" stroke="${stroke}" stroke-width="2.2" fill="none"/><ellipse cx="50" cy="50" rx="35" ry="14" stroke="${stroke}" stroke-width="2.4" fill="none"/><ellipse cx="50" cy="50" rx="14" ry="35" stroke="${stroke}" stroke-width="2.4" fill="none"/><circle cx="50" cy="50" r="7" fill="${stroke}"/>`
+      };
+
+      return `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">${defs}${shapes[key] || shapes.star}</svg>`;
+    }
+
+    /* ======================== CARD GENERATOR ======================== */
+    function formatHumanNumber() {
+      const num = Math.floor(Math.random() * 100_000_000_000) + 1;
+      return "#" + num.toLocaleString("en-US");
+    }
+
+    function formatYear(y) {
+      if (y < 0) return `${Math.abs(y)} BCE`;
+      return `${y}`;
+    }
+
+    function rollCard(pack) {
+      const rates = getAdjustedRates(pack);
+      let r = Math.random() * 100;
+      let rarity = "N";
+      for (const tier of ["UR", "SSR", "SR", "R", "N"]) {
+        if (r < rates[tier]) { rarity = tier; break; }
+        r -= rates[tier];
+      }
+
+      if (rarity === "SR" || rarity === "SSR" || rarity === "UR") {
+        let pool = CURATED.filter(c => c.rarity === rarity);
+        if (pack.id === "ancient") {
+          const ancientPool = pool.filter(c => ["prehistoric", "ancient", "classical"].includes(c.era));
+          if (ancientPool.length && Math.random() < 0.72) pool = ancientPool;
+        }
+        const picked = pool[Math.floor(Math.random() * pool.length)];
+        return {
+          ...picked,
+          humanId: formatHumanNumber()
+        };
+      }
+
+      // Procedural N / R human
+      let eraPool = ERAS;
+      if (pack.id === "ancient" && Math.random() < 0.75) {
+        eraPool = ERAS.slice(0, 3);
+      }
+      const era = eraPool[Math.floor(Math.random() * eraPool.length)];
+      const reg = era.regions[Math.floor(Math.random() * era.regions.length)];
+      const jobs = rarity === "R" ? era.jobsR : era.jobsN;
+      const job = jobs[Math.floor(Math.random() * jobs.length)];
+      const name = era.names[Math.floor(Math.random() * era.names.length)];
+      const birth = Math.floor(era.years[0] + Math.random() * (era.years[1] - era.years[0] - 40));
+      const span = 28 + Math.floor(Math.random() * 44);
+      const death = Math.min(2026, birth + span);
+      const bios = rarity === "R" ? BIOS_R : BIOS_N;
+      const bio = bios[Math.floor(Math.random() * bios.length)];
+
+      // Stable template ID per era+rarity+job+name so collection groups meaningfully without infinite bloat
+      const id = `${rarity.toLowerCase()}_${era.id}_${job[1].replace(/\s+/g, "").toLowerCase()}_${name}`;
+      return {
+        id,
+        rarity,
+        era: era.id,
+        svg: era.svg,
+        years: `${formatYear(birth)} – ${formatYear(death)}`,
+        zhName: `${name}`,
+        enName: `${name}`,
+        zhTitle: job[0],
+        enTitle: job[1],
+        zhRegion: reg[0],
+        enRegion: reg[1],
+        zhBio: bio[0],
+        enBio: bio[1],
+        humanId: formatHumanNumber()
+      };
+    }
+
+    /* ======================== CARD RENDERING & 3D TILT ======================== */
+    function getEraLabel(eraId) {
+      const e = ERAS.find(x => x.id === eraId);
+      return e ? (state.lang === "zh" ? e.zh : e.en) : eraId;
+    }
+
+    function createCardElement(card, { size = "large", facedown = false, isNew = false, showCount = false } = {}) {
+      const slot = document.createElement("div");
+      slot.className = `tcg-slot ${size} ${facedown ? "facedown" : ""}`;
+      slot.dataset.rarity = card.rarity;
+
+      const name = state.lang === "zh" ? card.zhName : card.enName;
+      const title = state.lang === "zh" ? card.zhTitle : card.enTitle;
+      const region = state.lang === "zh" ? card.zhRegion : card.enRegion;
+      const bio = state.lang === "zh" ? card.zhBio : card.enBio;
+      const eraLabel = getEraLabel(card.era);
+      const stored = state.collection[card.id];
+      const count = stored ? stored.count : 1;
+      const isFav = stored ? stored.fav : false;
+
+      slot.innerHTML = `
+        <div class="tcg-flipper">
+          <div class="tcg-back">
+            <div class="tcg-back-ring">100B</div>
+            <div style="font-size:11px;color:var(--text-dim);font-weight:700;">TAP TO FLIP</div>
+          </div>
+          <div class="tcg-face" data-rarity="${card.rarity}">
+            <div class="card-holo"></div>
+            <div class="card-sheen"></div>
+            ${isNew ? `<div class="card-new-badge">NEW</div>` : ""}
+            ${showCount && count > 1 ? `<div class="card-count-pill">×${count}</div>` : ""}
+            <div class="card-head">
+              <span class="rarity-tag rarity-${card.rarity}">${card.rarity}</span>
+              <span class="card-era">${eraLabel}</span>
+            </div>
+            <div class="card-art">
+              ${getEmblemSVG(card.svg, card.rarity)}
+              <span class="card-human-id">${card.humanId}</span>
+            </div>
+            <div class="card-body">
+              <div class="card-name">${name}</div>
+              <div class="card-meta">${title} · ${region}</div>
+              <div class="card-bio">${bio}</div>
+            </div>
+            <div class="card-footer">
+              <span>${card.years}</span>
+              <span>${isFav ? '<span class="fav-dot">❤</span>' : "1 / 100B"}</span>
+            </div>
+          </div>
+        </div>
+      `;
+
+      const face = slot.querySelector(".tcg-face");
+      attachTilt(slot, face);
+      return slot;
+    }
+
+    function attachTilt(container, target) {
+      const handleMove = (clientX, clientY) => {
+        if (container.classList.contains("facedown")) return;
+        const rect = container.getBoundingClientRect();
+        const px = (clientX - rect.left) / rect.width;
+        const py = (clientY - rect.top) / rect.height;
+        const ry = (px - 0.5) * 24;
+        const rx = (0.5 - py) * 24;
+        target.style.transform = `rotateX(${rx}deg) rotateY(${ry}deg)`;
+        target.style.setProperty("--mx", `${(px * 100).toFixed(1)}%`);
+        target.style.setProperty("--my", `${(py * 100).toFixed(1)}%`);
+      };
+      container.addEventListener("mousemove", e => handleMove(e.clientX, e.clientY));
+      container.addEventListener("mouseleave", () => {
+        target.style.transform = "rotateX(0deg) rotateY(0deg)";
+        target.style.setProperty("--mx", "50%");
+        target.style.setProperty("--my", "50%");
+      });
+      container.addEventListener("touchmove", e => {
+        if (e.touches[0]) handleMove(e.touches[0].clientX, e.touches[0].clientY);
+      }, { passive: true });
+      container.addEventListener("touchend", () => {
+        target.style.transform = "rotateX(0deg) rotateY(0deg)";
+      });
+    }
+
+    /* ======================== PACK OPENING LOGIC ======================== */
+    function getSelectedPack() {
+      return PACK_TYPES.find(p => p.id === state.selectedPack) || PACK_TYPES[0];
+    }
+
+    function canAffordPack(pack, count) {
+      if (pack.cost === 0) return true;
+      const stock = state.packStock[pack.id] || 0;
+      const needBuy = Math.max(0, count - stock);
+      return state.coins >= needBuy * pack.cost;
+    }
+
+    function openPackFlow() {
+      if (isOpening) return;
+      const pack = getSelectedPack();
+      const count = state.pullMode;
+
+      if (!canAffordPack(pack, count)) {
+        showToast(I18N[state.lang].notEnoughCoins);
+        return;
+      }
+
+      isOpening = true;
+      if (pack.cost > 0) {
+        const stock = state.packStock[pack.id] || 0;
+        const useStock = Math.min(stock, count);
+        state.packStock[pack.id] = stock - useStock;
+        const buyCount = count - useStock;
+        state.coins -= buyCount * pack.cost;
+      }
+
+      const packEl = document.getElementById("boosterPack");
+      packEl.classList.add("shaking");
+      playRipSound();
+
+      setTimeout(() => {
+        packEl.classList.remove("shaking");
+        packEl.classList.add("ripped");
+        const rect = packEl.getBoundingClientRect();
+        spawnBurst(rect.left + rect.width / 2, rect.top + 36, ["#ffffff", "#818cf8", "#38ef7d", "#fbbf24"], 42, 8);
+      }, 280);
+
+      setTimeout(() => {
+        packEl.classList.remove("ripped");
+        document.getElementById("tearProgress").style.width = "0%";
+        executePull(pack, count);
+        isOpening = false;
+      }, 650);
+    }
+
+    function executePull(pack, count) {
+      const results = [];
+      let earnedCoins = 0;
+      let earnedXp = 0;
+      const rankOrder = { N: 1, R: 2, SR: 3, SSR: 4, UR: 5 };
+      let bestRarity = "N";
+
+      for (let i = 0; i < count; i++) {
+        const card = rollCard(pack);
+        const existed = !!state.collection[card.id];
+        if (existed) {
+          state.collection[card.id].count += 1;
+        } else {
+          state.collection[card.id] = { ...card, count: 1, fav: false };
+        }
+        earnedCoins += Math.round(PULL_COINS[card.rarity] * getCoinMultiplier());
+        earnedXp += Math.round((10 + rankOrder[card.rarity] * 6) * (1 + state.upgrades.xp * 0.3));
+        if (rankOrder[card.rarity] > rankOrder[bestRarity]) bestRarity = card.rarity;
+        results.push({ card, isNew: !existed });
+      }
+
+      state.packsOpened += count;
+      state.coins += earnedCoins;
+      addXp(earnedXp);
+      lastRevealCards = results;
+      saveState();
+
+      renderReveal(results, bestRarity);
+      updateHUD();
+    }
+
+    function addXp(amount) {
+      state.xp += amount;
+      let leveled = false;
+      while (state.xp >= xpNeeded(state.level)) {
+        state.xp -= xpNeeded(state.level);
+        state.level += 1;
+        state.coins += state.level * 25;
+        leveled = true;
+      }
+      if (leveled) {
+        showToast(I18N[state.lang].levelUp(state.level));
+        playCoinSound();
+      }
+    }
+
+    function renderReveal(results, bestRarity) {
+      document.getElementById("packStage").style.display = "none";
+      const stage = document.getElementById("revealStage");
+      stage.classList.add("active");
+      const container = document.getElementById("revealContainer");
+      container.innerHTML = "";
+
+      const flipAllBtn = document.getElementById("btnFlipAll");
+
+      if (results.length === 1) {
+        flipAllBtn.style.display = "none";
+        const wrap = document.createElement("div");
+        wrap.className = "reveal-single";
+        const el = createCardElement(results[0].card, { size: "large", facedown: false, isNew: results[0].isNew });
+        el.addEventListener("click", () => openInspector(results[0].card.id));
+        wrap.appendChild(el);
+        container.appendChild(wrap);
+        playRaritySound(results[0].card.rarity);
+        burstForRarity(results[0].card.rarity);
+      } else {
+        flipAllBtn.style.display = "inline-flex";
+        const grid = document.createElement("div");
+        grid.className = "reveal-grid";
+        results.forEach(item => {
+          const el = createCardElement(item.card, { size: "medium", facedown: true, isNew: item.isNew });
+          el.addEventListener("click", () => {
+            if (el.classList.contains("facedown")) {
+              el.classList.remove("facedown");
+              playRaritySound(item.card.rarity);
+              if (["SSR", "UR"].includes(item.card.rarity)) burstForRarity(item.card.rarity);
+            } else {
+              openInspector(item.card.id);
+            }
+          });
+          grid.appendChild(el);
+        });
+        container.appendChild(grid);
+      }
+    }
+
+    /* ======================== SWIPE TO TEAR GESTURE ======================== */
+    (function setupPackInteraction() {
+      const packEl = document.getElementById("boosterPack");
+      const tearZone = document.getElementById("tearZone");
+      const tearProgress = document.getElementById("tearProgress");
+      const foil = document.getElementById("packFoil");
+
+      let dragging = false;
+      let startX = 0;
+      let didDrag = false;
+
+      // 3D hover tilt on pack
+      packEl.addEventListener("mousemove", e => {
+        if (dragging || isOpening) return;
+        const r = packEl.getBoundingClientRect();
+        const px = (e.clientX - r.left) / r.width;
+        const py = (e.clientY - r.top) / r.height;
+        packEl.style.transform = `rotateX(${(0.5 - py) * 16}deg) rotateY(${(px - 0.5) * 18}deg)`;
+        foil.style.opacity = (0.55 + px * 0.35).toFixed(2);
+      });
+      packEl.addEventListener("mouseleave", () => {
+        packEl.style.transform = "rotateX(0deg) rotateY(0deg)";
+      });
+
+      const onStart = x => {
+        dragging = true;
+        didDrag = false;
+        startX = x;
+      };
+      const onMove = x => {
+        if (!dragging || isOpening) return;
+        const delta = Math.abs(x - startX);
+        if (delta > 8) didDrag = true;
+        const pct = Math.min(100, (delta / 150) * 100);
+        tearProgress.style.width = `${pct}%`;
+        if (pct >= 100) {
+          dragging = false;
+          openPackFlow();
+        }
+      };
+      const onEnd = () => {
+        if (!dragging) return;
+        dragging = false;
+        tearProgress.style.width = "0%";
+      };
+
+      tearZone.addEventListener("mousedown", e => { e.stopPropagation(); onStart(e.clientX); });
+      window.addEventListener("mousemove", e => onMove(e.clientX));
+      window.addEventListener("mouseup", onEnd);
+
+      tearZone.addEventListener("touchstart", e => { e.stopPropagation(); onStart(e.touches[0].clientX); }, { passive: true });
+      window.addEventListener("touchmove", e => { if (e.touches[0]) onMove(e.touches[0].clientX); }, { passive: true });
+      window.addEventListener("touchend", onEnd);
+
+      packEl.addEventListener("click", () => {
+        if (didDrag) { didDrag = false; return; }
+        openPackFlow();
+      });
+    })();
+
+    /* ======================== VIEWS & RENDERERS ======================== */
+    function updateHUD() {
+      const t = I18N[state.lang];
+      document.getElementById("lvText").textContent = `Lv ${state.level}`;
+      const xpPct = Math.min(100, (state.xp / xpNeeded(state.level)) * 100);
+      document.getElementById("xpFill").style.width = `${xpPct}%`;
+      document.getElementById("coinText").textContent = state.coins.toLocaleString();
+      document.getElementById("openedCounter").textContent = t.openedPacks(state.packsOpened);
+      document.getElementById("btnSound").textContent = state.sound ? "🔊" : "🔇";
+      document.getElementById("btnLang").textContent = state.lang === "zh" ? "文 EN" : "文 中文";
+      document.getElementById("tearHint").textContent = t.tearHint;
+
+      // Apply i18n text
+      document.querySelectorAll("[data-i18n]").forEach(el => {
+        const key = el.dataset.i18n;
+        if (typeof t[key] === "string") el.textContent = t[key];
+      });
+
+      // Trophy badge
+      const claimableCount = TROPHIES.filter(tr => !state.claimedTrophies[tr.id] && tr.check(state) >= tr.target).length;
+      const badge = document.getElementById("trophyBadge");
+      badge.textContent = claimableCount;
+      badge.classList.toggle("show", claimableCount > 0);
+
+      renderPackSelector();
+      updatePackVisual();
+      updateGiftButton();
+    }
+
+    function renderPackSelector() {
+      const wrap = document.getElementById("packSelector");
+      wrap.innerHTML = "";
+      PACK_TYPES.forEach(p => {
+        const btn = document.createElement("button");
+        btn.className = `pack-chip ${state.selectedPack === p.id ? "active" : ""}`;
+        const stock = state.packStock[p.id] || 0;
+        const label = state.lang === "zh" ? p.zh : p.en;
+        btn.textContent = stock > 0 ? `${label} (${stock})` : label;
+        btn.onclick = () => {
+          state.selectedPack = p.id;
+          saveState();
+          updateHUD();
+        };
+        wrap.appendChild(btn);
+      });
+    }
+
+    function updatePackVisual() {
+      const pack = getSelectedPack();
+      const t = I18N[state.lang];
+      const el = document.getElementById("boosterPack");
+      el.dataset.theme = pack.theme;
+      document.getElementById("packEdition").textContent = pack.edition;
+      document.getElementById("packTitle").textContent = state.lang === "zh" ? pack.zh : pack.en;
+      const svgKey = pack.id === "ancient" ? "pyramid" : pack.id === "golden" ? "crown" : pack.id === "prismatic" ? "ur_relativity" : "orbit";
+      const rarityGlow = pack.id === "prismatic" ? "UR" : pack.id === "golden" ? "SSR" : pack.id === "ancient" ? "SR" : "R";
+      document.getElementById("packEmblem").innerHTML = getEmblemSVG(svgKey, rarityGlow);
+
+      const stock = state.packStock[pack.id] || 0;
+      const badge = document.getElementById("packCostBadge");
+      if (pack.cost === 0) {
+        badge.textContent = t.free;
+      } else if (stock > 0) {
+        badge.textContent = `${t.stockCount(stock)} · ${t.costCoins(pack.cost)}`;
+      } else {
+        badge.textContent = t.costCoins(pack.cost * state.pullMode);
+      }
+
+      document.getElementById("btnMode1").classList.toggle("active", state.pullMode === 1);
+      document.getElementById("btnMode10").classList.toggle("active", state.pullMode === 10);
+    }
+
+    function updateGiftButton() {
+      const btn = document.getElementById("btnGift");
+      const text = document.getElementById("giftText");
+      const now = Date.now();
+      const diff = Math.max(0, Math.ceil((state.nextGiftAt - now) / 1000));
+      if (diff <= 0) {
+        btn.classList.add("gift-ready");
+        text.textContent = I18N[state.lang].giftReady;
+      } else {
+        btn.classList.remove("gift-ready");
+        text.textContent = `${diff}s`;
+      }
+    }
+    setInterval(updateGiftButton, 1000);
+
+    function renderCollection() {
+      const t = I18N[state.lang];
+      const allCards = Object.values(state.collection);
+      const totalCount = allCards.reduce((acc, c) => acc + c.count, 0);
+      document.getElementById("collectionStats").textContent = t.uniqueCards(allCards.length, totalCount);
+
+      const filters = [
+        { id: "ALL", label: t.all },
+        { id: "FAV", label: `❤ ${t.favorites}` },
+        { id: "UR", label: "UR" },
+        { id: "SSR", label: "SSR" },
+        { id: "SR", label: "SR" },
+        { id: "R", label: "R" },
+        { id: "N", label: "N" }
+      ];
+
+      const bar = document.getElementById("filterBar");
+      bar.innerHTML = "";
+      filters.forEach(f => {
+        const chip = document.createElement("button");
+        chip.className = `filter-chip ${currentFilter === f.id ? "active" : ""}`;
+        chip.textContent = f.label;
+        chip.onclick = () => { currentFilter = f.id; renderCollection(); };
+        bar.appendChild(chip);
+      });
+
+      const rankWeight = { UR: 5, SSR: 4, SR: 3, R: 2, N: 1 };
+      let filtered = allCards.filter(c => {
+        if (currentFilter === "ALL") return true;
+        if (currentFilter === "FAV") return c.fav;
+        return c.rarity === currentFilter;
+      });
+      filtered.sort((a, b) => rankWeight[b.rarity] - rankWeight[a.rarity] || b.count - a.count);
+
+      const grid = document.getElementById("collectionGrid");
+      grid.innerHTML = "";
+      if (!filtered.length) {
+        grid.innerHTML = `<div class="empty-state" style="grid-column:1/-1">${t.emptyCollection}</div>`;
+        return;
+      }
+
+      filtered.forEach(card => {
+        const el = createCardElement(card, { size: "medium", showCount: true });
+        el.addEventListener("click", () => openInspector(card.id));
+        grid.appendChild(el);
+      });
+    }
+
+    function renderTrophies() {
+      const t = I18N[state.lang];
+      const grid = document.getElementById("trophiesGrid");
+      grid.innerHTML = "";
+      let done = 0;
+
+      TROPHIES.forEach(tr => {
+        const val = Math.min(tr.target, tr.check(state));
+        const reached = val >= tr.target;
+        const claimed = !!state.claimedTrophies[tr.id];
+        if (claimed) done++;
+        const pct = Math.round((val / tr.target) * 100);
+
+        const card = document.createElement("div");
+        card.className = `item-card ${reached && !claimed ? "claimable" : ""}`;
+        card.innerHTML = `
+          <div class="item-head">
+            <div style="display:flex;gap:12px;">
+              <div class="item-icon">${tr.icon}</div>
+              <div>
+                <div class="item-title">${state.lang === "zh" ? tr.zh : tr.en}</div>
+                <div class="item-desc">${state.lang === "zh" ? tr.zhDesc : tr.enDesc}</div>
+              </div>
+            </div>
+            <span class="pill" style="cursor:default"><span class="coin-icon">✦</span>${tr.reward}</span>
+          </div>
+          <div>
+            <div style="display:flex;justify-content:space-between;font-size:11px;color:var(--text-dim);margin-bottom:5px;">
+              <span>${val} / ${tr.target}</span>
+              <span>${pct}%</span>
+            </div>
+            <div class="progress-track"><div class="progress-fill" style="width:${pct}%"></div></div>
+          </div>
+        `;
+
+        const btn = document.createElement("button");
+        if (claimed) {
+          btn.className = "btn";
+          btn.disabled = true;
+          btn.style.opacity = ".5";
+          btn.textContent = `✓ ${t.claimed}`;
+        } else if (reached) {
+          btn.className = "btn btn-gold";
+          btn.textContent = `${t.claim} (+${tr.reward} ✦)`;
+          btn.onclick = () => {
+            state.claimedTrophies[tr.id] = true;
+            state.coins += tr.reward;
+            saveState();
+            playCoinSound();
+            spawnBurst(window.innerWidth / 2, window.innerHeight / 2, ["#fbbf24", "#ffffff", "#38ef7d"], 45, 8);
+            updateHUD();
+            renderTrophies();
+          };
+        } else {
+          btn.className = "btn";
+          btn.disabled = true;
+          btn.style.opacity = ".45";
+          btn.textContent = t.locked;
+        }
+        card.appendChild(btn);
+        grid.appendChild(card);
+      });
+
+      document.getElementById("trophyStats").textContent = t.trophiesDone(done, TROPHIES.length);
+    }
+
+    function renderMarket() {
+      const t = I18N[state.lang];
+      const packsGrid = document.getElementById("marketPacksGrid");
+      packsGrid.innerHTML = "";
+
+      PACK_TYPES.filter(p => p.cost > 0).forEach(p => {
+        const stock = state.packStock[p.id] || 0;
+        const card = document.createElement("div");
+        card.className = "item-card";
+        card.innerHTML = `
+          <div class="item-head">
+            <div>
+              <div class="item-title">${state.lang === "zh" ? p.zh : p.en}</div>
+              <div class="item-desc">${state.lang === "zh" ? p.zhDesc : p.enDesc}</div>
+            </div>
+            <span class="pill" style="cursor:default">${t.stockCount(stock)}</span>
+          </div>
+        `;
+        const btn = document.createElement("button");
+        btn.className = "btn btn-primary";
+        btn.textContent = `${t.buy} · ${p.cost} ✦`;
+        btn.onclick = () => {
+          if (state.coins < p.cost) return showToast(t.notEnoughCoins);
+          state.coins -= p.cost;
+          state.packStock[p.id] = (state.packStock[p.id] || 0) + 1;
+          saveState();
+          playCoinSound();
+          updateHUD();
+          renderMarket();
+        };
+        card.appendChild(btn);
+        packsGrid.appendChild(card);
+      });
+
+      const upgGrid = document.getElementById("marketUpgradesGrid");
+      upgGrid.innerHTML = "";
+      UPGRADES.forEach(u => {
+        const lv = state.upgrades[u.id] || 0;
+        const isMax = lv >= u.maxLv;
+        const cost = Math.round(u.baseCost * Math.pow(u.mult, lv));
+
+        const card = document.createElement("div");
+        card.className = "item-card";
+        card.innerHTML = `
+          <div class="item-head">
+            <div style="display:flex;gap:12px;">
+              <div class="item-icon">${u.icon}</div>
+              <div>
+                <div class="item-title">${state.lang === "zh" ? u.zhName : u.enName}</div>
+                <div class="item-desc">${state.lang === "zh" ? u.zhDesc(lv) : u.enDesc(lv)}</div>
+              </div>
+            </div>
+            <span class="pill" style="cursor:default">Lv ${lv}/${u.maxLv}</span>
+          </div>
+        `;
+        const btn = document.createElement("button");
+        btn.className = isMax ? "btn" : "btn btn-gold";
+        btn.disabled = isMax;
+        btn.textContent = isMax ? t.maxed : `${t.buy} · ${cost} ✦`;
+        btn.onclick = () => {
+          if (state.coins < cost) return showToast(t.notEnoughCoins);
+          state.coins -= cost;
+          state.upgrades[u.id] = lv + 1;
+          saveState();
+          playCoinSound();
+          updateHUD();
+          renderMarket();
+        };
+        card.appendChild(btn);
+        upgGrid.appendChild(card);
+      });
+    }
+
+    /* ======================== INSPECTOR & MODALS ======================== */
+    function openInspector(cardId) {
+      const card = state.collection[cardId];
+      if (!card) return;
+      inspectingCardId = cardId;
+      const t = I18N[state.lang];
+
+      const mount = document.getElementById("inspectorCardMount");
+      mount.innerHTML = "";
+      mount.appendChild(createCardElement(card, { size: "large", showCount: true }));
+
+      document.getElementById("btnInspectFav").textContent = card.fav ? t.favRemove : t.favAdd;
+      document.getElementById("btnInspectShare").textContent = t.shareBtn;
+
+      const sellBtn = document.getElementById("btnInspectSell");
+      if (card.count > 1) {
+        const val = Math.round(SELL_VALUES[card.rarity] * getCoinMultiplier());
+        sellBtn.style.display = "inline-flex";
+        sellBtn.textContent = t.sellOne(val);
+      } else {
+        sellBtn.style.display = "none";
+      }
+
+      document.getElementById("inspectorModal").classList.add("open");
+    }
+
+    function openInfoModal() {
+      const t = I18N[state.lang];
+      const pack = getSelectedPack();
+      const rates = getAdjustedRates(pack);
+      const list = document.getElementById("ratesList");
+      list.innerHTML = "";
+      ["UR", "SSR", "SR", "R", "N"].forEach(tier => {
+        const row = document.createElement("div");
+        row.className = "rate-row";
+        row.innerHTML = `
+          <span class="rarity-tag rarity-${tier}">${t.oddsLabel[tier]}</span>
+          <strong style="font-family:monospace">${rates[tier].toFixed(2)}%</strong>
+        `;
+        list.appendChild(row);
+      });
+      document.getElementById("infoLevelDesc").textContent = t.levelInfo(state.level, (getLuckFactor() - 1) * 100);
+      document.getElementById("infoModal").classList.add("open");
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.remove("open");
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(showToast._timer);
+      showToast._timer = setTimeout(() => el.classList.remove("show"), 2300);
+    }
+
+    function copyText(str) {
+      if (navigator.clipboard) {
+        navigator.clipboard.writeText(str).then(() => showToast(I18N[state.lang].copied));
+      } else {
+        showToast(str);
+      }
+    }
+
+    /* ======================== EVENTS ======================== */
+    document.querySelectorAll(".nav-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const view = btn.dataset.view;
+        document.querySelectorAll(".nav-btn").forEach(b => b.classList.toggle("active", b === btn));
+        document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
+        document.getElementById(`view-${view}`).classList.add("active");
+        if (view === "collection") renderCollection();
+        if (view === "trophies") renderTrophies();
+        if (view === "market") renderMarket();
+      });
+    });
+
+    document.getElementById("btnMode1").onclick = () => { state.pullMode = 1; saveState(); updatePackVisual(); };
+    document.getElementById("btnMode10").onclick = () => { state.pullMode = 10; saveState(); updatePackVisual(); };
+    document.getElementById("btnOpenNow").onclick = openPackFlow;
+    document.getElementById("btnNextPack").onclick = () => {
+      document.getElementById("revealStage").classList.remove("active");
+      document.getElementById("packStage").style.display = "flex";
+      openPackFlow();
+    };
+    document.getElementById("btnBack").onclick = () => {
+      document.getElementById("revealStage").classList.remove("active");
+      document.getElementById("packStage").style.display = "flex";
+    };
+    document.getElementById("btnFlipAll").onclick = () => {
+      const hidden = document.querySelectorAll("#revealContainer .tcg-slot.facedown");
+      let top = "N";
+      const rank = { N: 1, R: 2, SR: 3, SSR: 4, UR: 5 };
+      hidden.forEach((el, idx) => {
+        setTimeout(() => {
+          el.classList.remove("facedown");
+          const r = el.dataset.rarity;
+          if (rank[r] > rank[top]) top = r;
+          if (idx === hidden.length - 1) {
+            playRaritySound(top);
+            burstForRarity(top);
+          }
+        }, idx * 55);
+      });
+    };
+
+    document.getElementById("btnShare").onclick = () => {
+      if (!lastRevealCards.length) return;
+      const summary = lastRevealCards
+        .map(x => `[${x.card.rarity}] ${state.lang === "zh" ? x.card.zhName : x.card.enName} (${x.card.humanId})`)
+        .join("\n");
+      copyText(`✨ 1 in 100 Billion Pull:\n${summary}`);
+    };
+
+    document.getElementById("btnSellDupes").onclick = () => {
+      let sold = 0, coins = 0;
+      const mult = getCoinMultiplier();
+      Object.values(state.collection).forEach(c => {
+        if (c.count > 1) {
+          const extra = c.count - 1;
+          sold += extra;
+          coins += Math.round(extra * SELL_VALUES[c.rarity] * mult);
+          c.count = 1;
+        }
+      });
+      if (!sold) return showToast(I18N[state.lang].noDupes);
+      state.coins += coins;
+      saveState();
+      playCoinSound();
+      showToast(I18N[state.lang].soldDupes(sold, coins));
+      updateHUD();
+      renderCollection();
+    };
+
+    document.getElementById("btnInspectFav").onclick = () => {
+      const c = state.collection[inspectingCardId];
+      if (!c) return;
+      c.fav = !c.fav;
+      saveState();
+      openInspector(inspectingCardId);
+      renderCollection();
+    };
+
+    document.getElementById("btnInspectSell").onclick = () => {
+      const c = state.collection[inspectingCardId];
+      if (!c || c.count <= 1) return;
+      const val = Math.round(SELL_VALUES[c.rarity] * getCoinMultiplier());
+      c.count -= 1;
+      state.coins += val;
+      saveState();
+      playCoinSound();
+      updateHUD();
+      openInspector(inspectingCardId);
+      renderCollection();
+    };
+
+    document.getElementById("btnInspectShare").onclick = () => {
+      const c = state.collection[inspectingCardId];
+      if (!c) return;
+      const name = state.lang === "zh" ? c.zhName : c.enName;
+      const title = state.lang === "zh" ? c.zhTitle : c.enTitle;
+      copyText(`🃏 1 in 100 Billion | [${c.rarity}] ${name} — ${title} (${c.years}) ${c.humanId}`);
+    };
+
+    document.getElementById("btnGift").onclick = () => {
+      if (Date.now() < state.nextGiftAt) return;
+      const bonus = Math.round((45 + state.level * 15) * getCoinMultiplier());
+      state.coins += bonus;
+      state.nextGiftAt = Date.now() + 60 * 1000; // 60s cooldown
+      saveState();
+      playCoinSound();
+      spawnBurst(window.innerWidth * 0.72, 64, ["#fbbf24", "#fde68a", "#ffffff"], 35, 7);
+      showToast(I18N[state.lang].giftClaimed(bonus));
+      updateHUD();
+    };
+
+    document.getElementById("btnSound").onclick = () => {
+      state.sound = !state.sound;
+      saveState();
+      updateHUD();
+    };
+
+    document.getElementById("btnLang").onclick = () => {
+      state.lang = state.lang === "zh" ? "en" : "zh";
+      saveState();
+      updateHUD();
+      renderCollection();
+      renderTrophies();
+      renderMarket();
+    };
+
+    document.getElementById("btnInfo").onclick = openInfoModal;
+
+    document.getElementById("btnResetSave").onclick = () => {
+      if (!confirm(I18N[state.lang].resetConfirm)) return;
+      localStorage.removeItem(SAVE_KEY);
+      state = defaultState();
+      closeModal("infoModal");
+      updateHUD();
+      renderCollection();
+      renderTrophies();
+      renderMarket();
+    };
+
+    document.querySelectorAll(".modal-backdrop").forEach(m => {
+      m.addEventListener("click", e => { if (e.target === m) m.classList.remove("open"); });
+    });
+
+    /* ======================== INIT ======================== */
+    updateHUD();
+  </script>
+</body>
+</html>
